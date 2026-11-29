@@ -2,7 +2,7 @@ import pygame
 import random
 import math
 import hud_ui as ui
-
+pygame.init()
 class SpriteSheet():
     def __init__(self, image):
             self.sheet = image
@@ -11,13 +11,18 @@ class SpriteSheet():
         individual_img.blit(self.sheet, (0, 0), ((frame * width), 0, width, height))
         individual_img = pygame.transform.scale(individual_img, (width * s, height * s))
         return individual_img
- 
+active_rogue_img = None
+rogue_display_timer = 0
+rogue_y = -100.0
+rogueFramesSheat=SpriteSheet(pygame.image.load("graphics/events orderd.png").convert_alpha())
+rogueFrames=[rogueFramesSheat.get_image(i,428,240,0.5) for i in range(15)]
 class player(pygame.sprite.Sprite):
     def __init__(self, frames: dict[str, pygame.Surface], name: str, spawning_location):
         super().__init__()
         self.frames = frames
         self.frame_index: float = 0.0
         self.velocity = pygame.math.Vector2(0, 0)
+        self.knockback = pygame.math.Vector2(0, 0)
         self.state = "idle"
         self.mirror= False
         self.animation=0.15
@@ -29,21 +34,32 @@ class player(pygame.sprite.Sprite):
         self.max_hearts: int = 12
         self.rings: int = 10
         self.money: int = 10
+        self.facing=1
         self.rect = self.image.get_rect(center= spawning_location)
         self.inv: list[str]=[]
         self.status_effects: list[dict] = []
-        self.equipped_weapon: str | None = "bare fists"
+        self.equipped_weapon: str = "bare fists"
+        self.last_shot_time: int = 0
         self.on_ground = False
     def update(self, gravity, floor_y):
             self.velocity.y += gravity
-            self.rect.move_ip(self.velocity)
+            total_velocity = self.velocity + self.knockback
+            self.rect.move_ip(total_velocity)
+            self.knockback.x *= 0.85
+            if abs(self.knockback.x) < 0.1:
+                self.knockback.x = 0
             if self.rect.bottom >= floor_y:
                 self.rect.bottom = floor_y
                 self.velocity.y = 0
+                self.knockback.y = 0
                 self.on_ground = True
             else:
                 self.on_ground = False
             self.animate()
+    def apply_knockback(self, direction: int, force_x: float = 12, force_y: float = -6):
+        self.knockback.x = direction * force_x
+        self.velocity.y = force_y
+        self.on_ground = False
     def take_damage(self, amount: int):
         self.hp -= amount
         while self.hp <= 0 and self.hearts > 0:
@@ -78,11 +94,15 @@ class player(pygame.sprite.Sprite):
             self.image = pygame.transform.flip(base_image, True, False)
         else:
             self.image = base_image
-    def fire(self, cursor_location):
-        aim_vector = pygame.math.Vector2(cursor_location) - pygame.math.Vector2(self.rect.center)
-        if aim_vector.length() > 0:
-            direction = aim_vector.normalize() * 10
-            Bullet_list.add(Bullets(self.rect.center, direction, owner=self))
+    def fire(self):
+        weapon = weapons_database.get(self.equipped_weapon)
+        if not weapon:
+            return
+        current_time = pygame.time.get_ticks()
+        if current_time - self.last_shot_time >= weapon.cooldown * 100:
+            self.last_shot_time = current_time
+            bullet = weapon.create_bullet(self.rect.center, self.facing * 10, owner=self)
+            Bullet_list.add(bullet)
 class WeponsOptriom:
     def __init__(self, name: str, damage: int, cost: int, currency_type: str, cooldown: int, hit_effect: int, crit_chance: float, aoe: bool):
         self.name= name
@@ -93,6 +113,17 @@ class WeponsOptriom:
         self.hit_effect= hit_effect
         self.crit_chance= crit_chance
         self.aoe= aoe
+    def create_bullet(self, spawning_location, direction, owner):
+        is_crit = random.random() < self.crit_chance
+        final_damage = int(self.damage * 1.5) if is_crit else self.damage
+        return Bullets(
+            spawning_location=spawning_location,
+            direction=direction,
+            owner=owner,
+            weapon=self,
+            damage=final_damage,
+            is_crit=is_crit
+        )
 class DefenceOption:
     def __init__(self,name,block_amount,cost,currency,cooldown,duration,dodge_chance,is_aoe_shield):
         self.name = name
@@ -107,64 +138,92 @@ class DefenceOption:
         effective_block = self.block_amount
         if is_aoe_attack and not self.is_aoe_shield:
             effective_block *= 0.5
-
-
         final_damage = max(0, incoming_damage - effective_block)
         return final_damage
+def resetrougeframe():
+    global active_rogue_img, rogue_display_timer, rogue_y
+    active_rogue_img = None
+    rogue_display_timer = 0
+    rogue_y = -100.0
+def reset():
+    global timexm
+    timexm = 1
+    player1.hp = 8
+    player1.hearts = 12
+    player1.rings = 10
+    player1.money = 10
+    player1.rect.x = 100
+    player1.rect.y = 200
+    player1.velocity = pygame.math.Vector2(0, 0)
+    player2.hp = 8
+    player2.hearts = 12
+    player2.rings = 10
+    player2.money = 10
+    player2.rect.x = 600
+    player2.rect.y = 200
+    player2.velocity = pygame.math.Vector2(0, 0)
+    Bullet_list.empty()
+    if not player1.alive():
+        sprites_list1.add(player1)
+    if not player2.alive():
+        sprites_list1.add(player2)
 timexm=1
 def rogueEvents(player1,player2):
-    global timexm
+    global timexm,active_rogue_img, rogue_display_timer
+    resetrougeframe()
     rogue=random.randint(1,15)
-    if rogue == 1:
-        print("ACID RAIN")
-        player1.hp-=5
-        player2.hp-=5
-    elif rogue == 2:
-        print("DAY OFF")
+    active_rogue_img = rogueFrames[rogue - 1]
+    rogue_display_timer = 600
+    rxo=True
+    if player1.alive() and player2.alive():
+        rxo=True
+    else:
+        rxo=False
+    if rogue == 1 and rxo==True:
+        player1.take_damage(10)
+        player2.take_damage(10)
+    elif rogue == 2 and rxo==True:
         timexm=2
-    elif rogue == 3:
-        print("FREAKY FRIDAY")
+    elif rogue == 3 and rxo==True:
         temp = player1.hp
         player1.hp=player2.hp
-        player2=temp
-    elif rogue == 4:
-        print("TAX EVATION AUDIT")
-        player1.rings/=2
-        player1.money/=2
-        player2.rings/=2
-        player2.money/=2
-    elif rogue == 5:
-        print("CRYPTO BOOM")
+        player2.hp=temp
+    elif rogue == 4 and rxo==True:
+        player1.rings//=2
+        player1.money//=2
+        player2.rings//=2
+        player2.money//=2
+    elif rogue == 5 and rxo==True:
         player1.rings+=20
         player2.rings+=20
-    elif rogue == 6:
-        print("GREAT DIPRESSION PT 3")
-        player1.money-=20
-        player2.money-=20
-    elif rogue == 7:
-        print("MYSTERY MEAT")
+    elif rogue == 6 and rxo==True:
+        player1.money=max(0, player1.money - 20)
+        player2.money=max(0, player2.money - 20)
+    elif rogue == 7 and rxo==True:
         lol=random.randint(1,3)
         if lol==1:
-            player1.hp+=15
-            player2.hp-=15
+            player1.hp = min(player1.max_hp, player1.hp + 12)
+            player2.take_damage(12)
         else:
-            player1.hp-=15
-            player2.hp+=15
-    elif rogue == 8:
-        print("CRYPTO RUGPULL")
-        player1.rings-=20
-        player2.rings-=20
-    elif rogue == 9:
-        print("COMMMUNISUM")
-    elif rogue == 10:
-        print("RUSSIAN ROULETTE")
-        lol=random.randint(1,7)
+            player1.take_damage(12)
+            player2.hp = min(player2.max_hp, player2.hp + 12)
+    elif rogue == 8 and rxo==True:
+        player1.rings-=5
+        player2.rings-=5
+    elif rogue == 9 and rxo==True:
+        shared_rings = (player1.rings + player2.rings) // 2
+        shared_money = (player1.money + player2.money) // 2
+        player1.rings = shared_rings
+        player2.rings = shared_rings
+        player1.money = shared_money
+        player2.money = shared_money
+    elif rogue == 10 and rxo==True:
+        lol=random.randint(1,3)
         if lol==1:
-            player2.hp-=50
+            player2.take_damage(50)
         elif lol == 2:
-            player1.hp-=50
-    elif rogue == 11:
-        print("GAMBLING ADDICTION")
+            player1.take_damage(50)
+    elif rogue == 11 and rxo==True:
         lol=random.randint(1,3)
         if lol==1:
             player1.rings*=2
@@ -176,14 +235,12 @@ def rogueEvents(player1,player2):
             player1.money=0
             player2.rings=0
             player2.money=0
-    elif rogue == 12:
-        print("BLOOD MONEY")
-        player1.money=10
-        player2.money=10
-        player1.hp-=15
-        player2.hp-=15
-    elif rogue == 13:
-        print("MYSTERY BOX")
+    elif rogue == 12 and rxo==True:
+        player1.money+=10
+        player2.money+=10
+        player1.take_damage(8)
+        player2.take_damage(8)
+    elif rogue == 13 and rxo==True:
         lol=random.randint(1,101)
         if lol == 1 or lol == 100:
             player1.hp=player1.max_hp
@@ -195,12 +252,12 @@ def rogueEvents(player1,player2):
             player2.rings+=500
             player2.money+=500
         else:
-            player1.hp+=1
-            player2.hp+=1
-    elif rogue == 14:
-        print("STOCK SPIKE")
+            player1.hp = min(player1.max_hp, player1.hp + 1)
+            player2.hp = min(player2.max_hp, player2.hp + 1)
+    elif rogue == 14 and rxo==True:
         player1.money+=20
-        player1.money+=20
+        player2.money+=20
+    
 effects = {
     1: {"name": "no effect", "damage_per_tick": 0, "duration": 0},
     2: {"name": "bleed", "damage_per_tick": 1, "duration": 2},
@@ -239,7 +296,7 @@ weapons_database = {
     "shadow bolt": WeponsOptriom("Shadow Bolt", 25, 18, "money",9, 1, 0.10, False),
     "zombie bite": WeponsOptriom("Zombie Bite", 15, 10, "money",5, 3, 0.05, False),
     "scythe swing": WeponsOptriom("Scythe Swing", 5, 2, "money",3, 2, 0.15, True),
-    "bare fists": WeponsOptriom("bare fists", 50, 0, "rings",1, 1, 0.05, False),
+    "bare fists": WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False),
     "plunger": WeponsOptriom("plunger", 199, 150, "rings",15, 3, 0.05, False),
     "Broom": WeponsOptriom("Broom", 150, 200, "rings",12, 1, 0.05, False),
     "bic lighter": WeponsOptriom("bic lighter", 100, 300, "money",7, 4, 0.10, False),
@@ -250,8 +307,6 @@ weapons_database = {
     "towel": WeponsOptriom("towel", 200, 500, "rings",7, 1, 0.05, False),
     "Floor tile": WeponsOptriom("Floor tile", 550, 689, "rings",4, 2, 0.05, True),
 }
-
-pygame.init()
 screen1 = pygame.display.set_mode((800,400))
 gravity = 0.8
 player1_image = pygame.image.load("graphics/characters/scr_guy_blue.png").convert_alpha()
@@ -265,16 +320,21 @@ p2_sheet = ui.get_player_texture(player2_image)
 floor_y = 350
 
 class Bullets(pygame.sprite.Sprite):
-    def __init__(self, spawning_location, direction, owner, damage=3):
+    def __init__(self, spawning_location, direction, owner, weapon: WeponsOptriom, damage: int, is_crit: bool = False):
         super().__init__()
-        self.image = pygame.Surface([10, 10])
-        self.image.fill((227, 174, 27))
-        self.rect = self.image.get_rect(center=spawning_location)
+        self.weapon = weapon
+        self.damage = damage
+        self.hit_effect = weapon.hit_effect
+        self.aoe = weapon.aoe
+        self.is_crit = is_crit
         self.direction = direction
         self.owner = owner
-        self.damage = damage
+        size = 18 if self.aoe else 10
+        self.image = pygame.Surface([size, size])
+        self.image.fill((255, 60, 60) if self.is_crit else (227, 174, 27))
+        self.rect = self.image.get_rect(center=spawning_location)
     def update(self):
-        self.rect.move_ip(self.direction)
+        self.rect.move_ip(self.direction,0)
         if self.rect.top < 0 or self.rect.left < 0 or self.rect.right > 800 or self.rect.bottom > 400:
             self.kill()
 def update_bullets():
@@ -284,6 +344,10 @@ def update_bullets():
         for target in hit_players:
             if target != bullet.owner:
                 target.take_damage(bullet.damage)
+                if bullet.hit_effect in effects and bullet.hit_effect != 1:
+                    target.status_effects.append(effects[bullet.hit_effect].copy())
+                knockback_dir = 1 if bullet.direction > 0 else -1
+                target.apply_knockback(knockback_dir, force_x=12, force_y=-6)
                 bullet.kill()
                 if target.hearts <= 0:
                     target.kill()
@@ -298,7 +362,7 @@ sprites_list1.add(player2)
 Bullet_list = pygame.sprite.Group()
 s_time_round=0
 time=0
-gameactive = True
+gameactive = False
 clock = pygame.time.Clock()
 
 while gameactive:
@@ -311,15 +375,19 @@ while gameactive:
                 player1.on_ground = False
             if event.key == pygame.K_a:
                 player1.velocity.x -= 2
+                player1.facing = -1
             if event.key == pygame.K_d:
                 player1.velocity.x += 2
+                player1.facing = 1
             if event.key == pygame.K_UP and player2.on_ground:
                 player2.velocity. y = -15
                 player2.on_ground = False
             if event.key == pygame.K_LEFT:
                 player2.velocity.x -=2
+                player2.facing = -1
             if event.key == pygame.K_RIGHT:
                 player2.velocity.x += 2
+                player2.facing = 1
         if event.type == pygame.KEYUP:
             if event.key == pygame.K_a:
                 player1.velocity.x += 2
@@ -338,7 +406,7 @@ while gameactive:
     pygame.draw.line(screen1, (200, 200, 200), (0, floor_y), (800, floor_y), 3)
     player1.update(gravity, floor_y)
     player2.update(gravity, floor_y)
-    Bullet_list.update()
+    update_bullets()
     for bullet in Bullet_list:
         hit_players = pygame.sprite.spritecollide(bullet, sprites_list1, False)
         for target in hit_players:
@@ -348,14 +416,26 @@ while gameactive:
                 if target.hp <= 0:
                     target.kill()
                 break
+    if rogue_display_timer > 0 and active_rogue_img is not None:
+        img_rect = active_rogue_img.get_rect(center=(400, 80))
+        screen1.blit(active_rogue_img, img_rect)
+        rogue_display_timer -= 1
+        time += 1
+        if time % 60 == 0:
+            s_time_round += 1
+
+        if s_time_round == 30 * timexm:
+            rogueEvents(player1, player2)
+            timexm = 1
+            s_time_round = 0
     sprites_list1.draw(screen1)
     Bullet_list.draw(screen1)
-    time+=1
-    if time%60==0:
-        s_time_round+=1
-        print(s_time_round)
-    if s_time_round == 30*timexm:
-        rogueEvents(player1,player2)
-        s_time_round=0
+    if rogue_display_timer > 0 and active_rogue_img is not None:
+        if rogue_y < 90:
+            rogue_y += 0.8  # Lower this (e.g., 0.4) for an even slower creep
+        img_rect = active_rogue_img.get_rect(center=(400, int(rogue_y)))
+        screen1.blit(active_rogue_img, img_rect)
+        rogue_display_timer -= 1
+
     pygame.display.update()
     clock.tick(60)
