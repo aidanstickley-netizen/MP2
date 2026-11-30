@@ -32,16 +32,20 @@ def get_player_spritesheet():
 equipment = pygame.image.load("graphics/equipment/weapons_icon.png").convert_alpha()
 
 four_buttons = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha()
+particles_spritsheet = pygame.image.load("graphics/effects_display.png").convert_alpha()
 
 def gather_frames(to_be_cut, x_size, y_size, mult, frame_count, row_count = 0, mirroring = False):
 	Animation_object = spriteSheet(mirror_image(to_be_cut, mirroring))
 	return [Animation_object.get_frame(i, x_size, y_size, mult, row= row_count) for i in range(frame_count)]
 
-def wobble(original_value, active = True):
-	if active:
-		return original_value + random.randint(-3, 3)
+def wobble(original_value = 0, active = True, return_bol = False, spread = 3):
+	if return_bol:
+		return random.randint(-spread , spread )
 	else:
-		return original_value
+		if active:
+			return original_value + random.randint(-spread, spread )
+		else:
+			return original_value
 
 def mirror_image(object, check):
 	if check:
@@ -68,12 +72,6 @@ class button_maker():
 		self.page_output = set_page_to
 		self.texture_no = texture
 
-class event_popup_maker():
-	def __init__(self, x_cord, y_cord, texture, lifetime):
-		self.lifeti = x_cord
-		self.y_cord = y_cord
-		self.texture = texture
-		self.lifetime = lifetime
 scr_single = gather_frames(scr_sprite_sheet, 9, 9, 3, 8)
 damage_bar = gather_frames(bar_sprite_sheet, 49, 7, 3, 8)
 Frames_heart = gather_frames(hearts_sprite_sheet, 9, 9, 3, 5)
@@ -85,6 +83,8 @@ number = [gather_frames(numbers_black, 3, 7, 3, 10),
 	
 held_equipment = gather_frames(equipment, 13, 13, 3, 75)
 held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_scrw_v2.png"), 13, 13, 3, 10) # temp
+
+particle_textures = gather_frames(particles_spritsheet, 9, 9, 3, 5)
 
 player = {
 	"walk": gather_frames(character, 13, 21, 4, 5),
@@ -115,10 +115,10 @@ def get_player_texture2(player_spritesheet_id: str):
 frame_var = 0 #placeholder
 heart_level = 0 #placeholder
 Game_active = False # set to true to ativate this code
+particle = []
 
 animation_tick = 0
 ticking_tool = 0
-event_popup_storage = [0, 0, 0, 0, False]
 
 def flet_button(xcord, ycord, xsize, ysize, value: int = 0):
 	button_blit_tool = indiviual_button[value]
@@ -127,6 +127,9 @@ def flet_button(xcord, ycord, xsize, ysize, value: int = 0):
 
 def display_num(value, xpos = 0, ypos = 0, colour_number = 0):
 	value2 = str(value)
+	if value < 0:
+		Screen1.blit(number[colour_number][0], (xpos - 15, ypos))
+		value2 = str(value * -1)
 	for x in range(len(value2)):
 		Screen1.blit(number[colour_number][int(value2[x])], (xpos + 12 * x, ypos))
 
@@ -136,7 +139,7 @@ def display_wallet(xcord, ycord, scr_count = 0, money_count = 0, money_display_m
 	display_num(scr_count, xcord, ycord)
 	display_num(money_count, xcord, ycord + 27)
 
-def make_hud(x_cord, y_cord, mirror, bar, heart, scr_value = 100, money_value = 30, equip_slot_1 = 0, equip_slot_2 = 1, equip_slot_3 = 2):
+def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_value = 30, equip_slot_1 = 0, equip_slot_2 = 1, equip_slot_3 = 2):
 	bar_add_x = x_cord + 12
 	number_x_offset = x_cord + 42
 	mirror_buff = [0, 30, 60]
@@ -162,6 +165,10 @@ def make_hud(x_cord, y_cord, mirror, bar, heart, scr_value = 100, money_value = 
 	else:
 		hearts[0] = heart
 
+	if bar > 8:
+		print("health gone up to much")
+		bar = 8
+
 	Screen1.blit(mirror_image(ui_1, mirror), (x_cord, y_cord))
 	Screen1.blit(mirror_image(damage_bar[bar], mirror), (bar_add_x, y_cord + 54))
 
@@ -178,22 +185,30 @@ def make_event_display(time, xpos = 333, ypos = 9):
 	Screen1.blit(ui_3, (xpos, ypos))
 	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
 
-def new_event_popup(x_cord: int, y_cord: int, texture: int = 0, lifetime: int = 100, active = True):
-	global event_popup_storage
-	event_popup_storage = [x_cord, y_cord, texture, lifetime, active]
+def remove_empty_lists(to_be_cut: list, area_to_look_at = 0):
+	doomed_list = []
+	for x in range(len(to_be_cut)):
+		if to_be_cut[x][area_to_look_at] <= 0:
+			doomed_list.append(x)
+			print(f"removing item at {x}")
+	for x in range(len(doomed_list)):
+		to_be_cut.pop(doomed_list[x])
+		for y in range(len(doomed_list)):
+			doomed_list[y] -= 1
 
-def tick_event_popup():
-	global event_popup_storage
-	print(len(event_popup_storage))
-	event_popup_storage[0] += 1
-	event_popup_storage[3] -= 1
-	print(event_popup_storage[3])
-	if event_popup_storage[3] <= 0:
-		event_popup_storage = []
-		print(len(event_popup_storage))
-		print("size reduced")
-	if event_popup_storage[4]:
-		Screen1.blit(indiviual_button[event_popup_storage[2]], (event_popup_storage[0], event_popup_storage[1]))
+def blit_particles(particles):
+	try:
+		for x in range(len(particles)): # blits the particles
+			particles[x][0] += wobble(return_bol= True, spread= 1)
+			particles[x][1] += wobble(return_bol= True, spread= 1)
+			Screen1.blit(particle_textures[particles[x][3]], (particles[x][0], particles[x][1]))
+			particles[x][2] -= 1
+			remove_empty_lists(particles, 2)
+	except:
+		print("error in bliting particles")
+		print(particles)
+		if len(particles) >= 10:
+			particles.pop(0)
 
 while Game_active:
 	for event in pygame.event.get():
@@ -201,6 +216,7 @@ while Game_active:
 			Game_active = False
 		if event.type == pygame.KEYDOWN:
 			if event.key == pygame.K_w:
+				particle.append([100, 100, 120, random.randint(0, 4)]) # makes the particles
 				if frame_var < 7:
 					frame_var +=1
 				else:
@@ -211,6 +227,10 @@ while Game_active:
 				else:
 					heart_level = 0
 				print(heart_level)
+		if event.type == pygame.MOUSEBUTTONDOWN:
+			if event.button == 1:
+				particle.append([event.pos[0], event.pos[1], 120, random.randint(0, 4)])
+
 
 	Screen1.fill(color)
 
@@ -222,6 +242,9 @@ while Game_active:
 
 	make_hud(15, 15, False, frame_var, heart_level, frame_var, heart_level)
 	make_hud(585, 15, True, 5, 7)
+	display_num(-1, 600, 300, 1)
+
+	blit_particles(particle)
 	
 	pygame.display.update()
 	pygame.Clock().tick(60)
