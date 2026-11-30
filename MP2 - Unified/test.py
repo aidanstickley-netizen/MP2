@@ -14,7 +14,7 @@ class SpriteSheet():
 active_rogue_img = None
 rogue_display_timer = 0
 rogue_y = -100.0
-rogueFramesSheat=SpriteSheet(pygame.image.load("graphics/events orderd.png"))
+rogueFramesSheat=SpriteSheet(pygame.image.load("graphics/events orderd.png").convert_alpha())
 rogueFrames=[rogueFramesSheat.get_image(i,428,240,0.5) for i in range(15)]
 class player(pygame.sprite.Sprite):
     def __init__(self, frames: dict[str, pygame.Surface], name: str, spawning_location):
@@ -104,7 +104,7 @@ class player(pygame.sprite.Sprite):
             bullet = weapon.create_bullet(self.rect.center, self.facing * 10, owner=self)
             Bullet_list.add(bullet)
 class WeponsOptriom:
-    def __init__(self, name: str, damage: int, cost: int, currency_type: str, cooldown: int, hit_effect: int, crit_chance: float, aoe: bool):
+    def __init__(self, name: str, damage: int, cost: int, currency_type: str, cooldown: int, hit_effect: int, crit_chance: float, aoe: bool, short: bool = False):
         self.name= name
         self.damage= damage
         self.cost= cost
@@ -113,6 +113,7 @@ class WeponsOptriom:
         self.hit_effect= hit_effect
         self.crit_chance= crit_chance
         self.aoe= aoe
+        self.melee=short
     def create_bullet(self, spawning_location, direction, owner):
         is_crit = random.random() < self.crit_chance
         final_damage = int(self.damage * 1.5) if is_crit else self.damage
@@ -173,6 +174,8 @@ def rogueEvents(player1,player2):
     resetrougeframe()
     rogue=random.randint(1,15)
     active_rogue_img = rogueFrames[rogue - 1]
+    player1.velocity.x = 0
+    player2.velocity.x = 0
     rogue_display_timer = 600
     rxo=True
     if player1.alive() and player2.alive():
@@ -257,7 +260,6 @@ def rogueEvents(player1,player2):
     elif rogue == 14 and rxo==True:
         player1.money+=20
         player2.money+=20
-    
 effects = {
     1: {"name": "no effect", "damage_per_tick": 0, "duration": 0},
     2: {"name": "bleed", "damage_per_tick": 1, "duration": 2},
@@ -269,11 +271,11 @@ effects = {
 weapons_database = {
     "RPG": WeponsOptriom("RPG", 95, 80, "rings",20, 1, 0.05, True),
     "tommy gun": WeponsOptriom("tommy gun", 45, 35, "rings",1, 1, 0.10, True),
-    "bat w nails": WeponsOptriom("bat w nails", 6, 2, "rings",1, 2, 0.10, False),
+    "bat w nails": WeponsOptriom("bat w nails", 6, 2, "rings",1, 2, 0.10, False,True),
     "Plasma Cannon": WeponsOptriom("Plasma Cannon", 85, 75, "money",12, 4, 0.10, True),
     "Rocket Barrage": WeponsOptriom("Rocket Barrage", 55, 45, "rings",14, 1, 0.05, True),
     "Laser Pistol": WeponsOptriom("Laser Pistol", 22, 25, "money",4, 1, 0.15, False),
-    "Nanite Spike": WeponsOptriom("Nanite Spike", 7, 3, "rings",3, 3, 0.25, False),
+    "Nanite Spike": WeponsOptriom("Nanite Spike", 7, 3, "rings",3, 3, 0.25, False,True),
     "Smoke Slash": WeponsOptriom("Smoke Slash", 40, 22, "rings",9, 6, 0.15, True),
     "Katana Strike": WeponsOptriom("Katana Strike", 32, 18, "rings",4, 2, 0.20, False),
     "Shuriken Storm": WeponsOptriom("Shuriken Storm", 24, 14, "rings",2, 1, 0.05, True),
@@ -295,13 +297,13 @@ weapons_database = {
     "bone spear": WeponsOptriom("Bone Spear", 38, 30, "money",15, 2, 0.15, False),
     "shadow bolt": WeponsOptriom("Shadow Bolt", 25, 18, "money",9, 1, 0.10, False),
     "zombie bite": WeponsOptriom("Zombie Bite", 15, 10, "money",5, 3, 0.05, False),
-    "scythe swing": WeponsOptriom("Scythe Swing", 5, 2, "money",3, 2, 0.15, True),
-    "bare fists": WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False),
+    "scythe swing": WeponsOptriom("Scythe Swing", 5, 2, "money",3, 2, 0.15, True,True),
+    "bare fists": WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False,True),
     "plunger": WeponsOptriom("plunger", 199, 150, "rings",15, 3, 0.05, False),
     "Broom": WeponsOptriom("Broom", 150, 200, "rings",12, 1, 0.05, False),
-    "bic lighter": WeponsOptriom("bic lighter", 100, 300, "money",7, 4, 0.10, False),
-    "Axe": WeponsOptriom("Axe", 200, 300, "rings",14, 2, 0.15, False),
-    "curtainrod": WeponsOptriom("curtainrod", 200, 300, "rings",14, 1, 0.05, False),
+    "bic lighter": WeponsOptriom("bic lighter", 100, 300, "money",7, 4, 0.10, False,True),
+    "Axe": WeponsOptriom("Axe", 200, 300, "rings",14, 2, 0.15, False,True),
+    "curtainrod": WeponsOptriom("curtainrod", 200, 300, "rings",14, 1, 0.05, False,True),
     "watermelon": WeponsOptriom("watermelon", 400, 300, "rings",17, 1, 0.02, True),
     "Rusty nail": WeponsOptriom("Rusty nail", 100, 400, "rings",12, 5, 0.10, False),
     "towel": WeponsOptriom("towel", 200, 500, "rings",7, 1, 0.05, False),
@@ -318,7 +320,6 @@ nf=2
 p1_sheet = ui.get_player_texture(player1_image)
 p2_sheet = ui.get_player_texture(player2_image)
 floor_y = 350
-
 class Bullets(pygame.sprite.Sprite):
     def __init__(self, spawning_location, direction, owner, weapon: WeponsOptriom, damage: int, is_crit: bool = False):
         super().__init__()
@@ -332,11 +333,20 @@ class Bullets(pygame.sprite.Sprite):
         size = 18 if self.aoe else 10
         self.image = pygame.Surface([size, size])
         self.image.fill((255, 60, 60) if self.is_crit else (227, 174, 27))
+        if self.weapon.melee:
+            offset_x = 35 if direction > 0 else -35
+            spawning_location = (spawning_location[0] + offset_x, spawning_location[1] - 60)
+            
         self.rect = self.image.get_rect(center=spawning_location)
     def update(self):
-        self.rect.move_ip(self.direction,0)
-        if self.rect.top < 0 or self.rect.left < 0 or self.rect.right > 800 or self.rect.bottom > 400:
-            self.kill()
+        if self.weapon.melee:
+            self.rect.move_ip(2, 15)
+            if self.rect.bottom >= floor_y:
+                self.kill()
+        else:
+            self.rect.move_ip(self.direction,0)
+            if self.rect.top < 0 or self.rect.left < 0 or self.rect.right > 800 or self.rect.bottom > 400:
+                self.kill()
 def update_bullets():
     Bullet_list.update()
     for bullet in Bullet_list:
@@ -354,17 +364,14 @@ def update_bullets():
                 break
 player1 = player(p1_sheet,"hfud" ,(100, 200))
 player2 = player(p2_sheet,"wer" ,  (300, 200))
-
 sprites_list1 = pygame.sprite.Group()
 sprites_list1.add(player1)
 sprites_list1.add(player2)
-
 Bullet_list = pygame.sprite.Group()
 s_time_round=0
 time=0
 gameactive = False
 clock = pygame.time.Clock()
-
 while gameactive:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
