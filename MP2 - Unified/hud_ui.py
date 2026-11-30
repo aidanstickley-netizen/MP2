@@ -22,6 +22,9 @@ ui_2 = pygame.transform.scale(ui_2, (9 * 3, 16 * 3))
 ui_3 = pygame.image.load("graphics/hud/current_event_ui.png")
 ui_3 = pygame.transform.scale(ui_3, (44 * 3, 30 * 3))
 
+ui_4 = pygame.image.load("graphics/hud/shop_timer_display.png")
+ui_4 = pygame.transform.scale(ui_4, (38 * 3, 10 * 3))
+
 numbers_black = pygame.image.load("graphics/hud/zero_to_nine_num_black.png").convert_alpha()
 numbers_white = pygame.image.load("graphics/hud/zero_to_nine_num_white.png").convert_alpha()
 
@@ -32,7 +35,15 @@ def get_player_spritesheet():
 equipment = pygame.image.load("graphics/equipment/weapons_icon.png").convert_alpha()
 
 four_buttons = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha()
-particles_spritsheet = pygame.image.load("graphics/effects_display.png").convert_alpha()
+m_menu_buttons = pygame.image.load("graphics/user_interface/main_menu_buttons.png").convert_alpha()
+pause_button = pygame.image.load("graphics/user_interface/pause_button.png").convert_alpha()
+
+particles_spritsheet = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha() #fix this by making the texture
+
+def merge_lists(parent, child):
+	for x in range(len(child)):
+		parent.append(child[x])
+	return parent
 
 def gather_frames(to_be_cut, x_size, y_size, mult, frame_count, row_count = 0, mirroring = False):
 	Animation_object = spriteSheet(mirror_image(to_be_cut, mirroring))
@@ -62,7 +73,13 @@ class spriteSheet():
 		return individual_img
 
 class button_maker():
-	def __init__(self, x_cord: int, y_cord: int, x_size: int = 60, y_size: int = 60, texture: int = 0, set_page_to: str = ""):
+	def __init__(self, x_cord: int, 
+	             y_cord: int, 
+				 x_size: int = 60, 
+				 y_size: int = 60, 
+				 texture: int = 0, 
+				 set_page_to: str = "",
+				 button_output_type: str = "set_page"):
 		self.x_cord = x_cord
 		self.y_cord = y_cord
 		self.x_cord_max = x_cord + x_size
@@ -71,18 +88,21 @@ class button_maker():
 		self.y_size = y_size
 		self.page_output = set_page_to
 		self.texture_no = texture
+		self.button_output_type = button_output_type
 
 scr_single = gather_frames(scr_sprite_sheet, 9, 9, 3, 8)
 damage_bar = gather_frames(bar_sprite_sheet, 49, 7, 3, 8)
 Frames_heart = gather_frames(hearts_sprite_sheet, 9, 9, 3, 5)
 
 indiviual_button = gather_frames(four_buttons, 20, 20, 3, 4)
+indiviual_button = merge_lists(indiviual_button, gather_frames(m_menu_buttons, 60, 20, 3, 3))
+indiviual_button = merge_lists(indiviual_button, gather_frames(pause_button, 20, 20, 3, 1))
 
-number = [gather_frames(numbers_black, 3, 7, 3, 10), 
-          gather_frames(numbers_white, 3, 7, 3, 10)]
+number = [gather_frames(numbers_black, 3, 7, 3, 11), 
+          gather_frames(numbers_white, 3, 7, 3, 11)]
 	
 held_equipment = gather_frames(equipment, 13, 13, 3, 75)
-held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_scrw_v2.png"), 13, 13, 3, 10) # temp
+held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_22.png"), 13, 13, 3, 22) # temp
 
 particle_textures = gather_frames(particles_spritsheet, 9, 9, 3, 5)
 
@@ -103,7 +123,7 @@ def get_player_texture(player_spritesheet):
 	"damage": gather_frames(player_spritesheet, 13, 21, 3, 5, 5)
 	}
 def get_player_texture2(player_spritesheet_id: str):
-	player_spritesheet = pygame.image.load("graphics/equipment/scr_guy"+ player_spritesheet_id +".png")
+	player_spritesheet = pygame.image.load("graphics/characters/scr_guy"+ player_spritesheet_id +".png")
 	return {
 	"walk": gather_frames(player_spritesheet, 13, 21, 3, 5),
 	"idle": gather_frames(player_spritesheet, 13, 21, 3, 5, 1),
@@ -126,12 +146,16 @@ def flet_button(xcord, ycord, xsize, ysize, value: int = 0):
 	Screen1.blit(button_blit_tool, (xcord, ycord))
 
 def display_num(value, xpos = 0, ypos = 0, colour_number = 0):
-	value2 = str(value)
 	if value < 0:
-		Screen1.blit(number[colour_number][0], (xpos - 15, ypos))
+		Screen1.blit(number[colour_number][10], (xpos - 12, ypos))
 		value2 = str(value * -1)
+	else:
+		value2 = str(value)
 	for x in range(len(value2)):
-		Screen1.blit(number[colour_number][int(value2[x])], (xpos + 12 * x, ypos))
+		try:
+			Screen1.blit(number[colour_number][int(value2[x])], (xpos + 12 * x, ypos))
+		except:
+			Screen1.blit(number[colour_number][0], (xpos + 12 * x, ypos))
 
 def display_wallet(xcord, ycord, scr_count = 0, money_count = 0, money_display_move = 0):
 	
@@ -139,7 +163,7 @@ def display_wallet(xcord, ycord, scr_count = 0, money_count = 0, money_display_m
 	display_num(scr_count, xcord, ycord)
 	display_num(money_count, xcord, ycord + 27)
 
-def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_value = 30, equip_slot_1 = 0, equip_slot_2 = 1, equip_slot_3 = 2):
+def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_value = 30, equip_slot_1 = 0, equip_slot_2 = 4, equip_slot_3 = 10):
 	bar_add_x = x_cord + 12
 	number_x_offset = x_cord + 42
 	mirror_buff = [0, 30, 60]
@@ -184,6 +208,10 @@ def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_val
 def make_event_display(time, xpos = 333, ypos = 9):
 	Screen1.blit(ui_3, (xpos, ypos))
 	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
+
+def make_shop_display(time, xpos = 342, ypos = 370):
+	Screen1.blit(ui_4, (xpos, ypos))
+	display_num(time, xpos + 51 - 2, ypos + 3)
 
 def remove_empty_lists(to_be_cut: list, area_to_look_at = 0):
 	doomed_list = []
@@ -236,7 +264,8 @@ while Game_active:
 
 	Screen1.blit(scr_single[animation_tick % 8], (200,200))
 
-	make_event_display(42)
+	make_event_display(-42)
+	make_shop_display(-42)
 
 	display_num(ticking_tool, 500, 300, 1)
 

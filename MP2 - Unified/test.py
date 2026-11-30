@@ -14,7 +14,7 @@ class SpriteSheet():
 active_rogue_img = None
 rogue_display_timer = 0
 rogue_y = -100.0
-rogueFramesSheat=SpriteSheet(pygame.image.load("graphics/events orderd.png").convert_alpha())
+rogueFramesSheat=SpriteSheet(pygame.image.load("graphics/events orderd.png"))
 rogueFrames=[rogueFramesSheat.get_image(i,428,240,0.5) for i in range(15)]
 class player(pygame.sprite.Sprite):
     def __init__(self, frames: dict[str, pygame.Surface], name: str, spawning_location):
