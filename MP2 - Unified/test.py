@@ -334,13 +334,13 @@ class Bullets(pygame.sprite.Sprite):
         self.image = pygame.Surface([size, size])
         self.image.fill((255, 60, 60) if self.is_crit else (227, 174, 27))
         if self.weapon.melee:
-            offset_x = 35 if direction > 0 else -35
+            offset_x = 50 if direction > 0 else -50
             spawning_location = (spawning_location[0] + offset_x, spawning_location[1] - 60)
             
         self.rect = self.image.get_rect(center=spawning_location)
     def update(self):
         if self.weapon.melee:
-            self.rect.move_ip(2, 15)
+            self.rect.move_ip(2*self.owner.facing, 15)
             if self.rect.bottom >= floor_y:
                 self.kill()
         else:
