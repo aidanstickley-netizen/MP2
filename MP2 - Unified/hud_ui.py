@@ -1,44 +1,15 @@
 import pygame
 import random
+import global_data as gd
 # frame rate is 60/s
 # animation frame rate is 12/s
 # clean up the code for making character spritesheets
 
 pygame.init()
-Screen1 = pygame.display.set_mode((800,400))    
+Screen1 = pygame.display.set_mode((800, 400), pygame.RESIZABLE)    
 color = (100, 100, 255)
 Screen1.fill(color)
 
-scr_sprite_sheet = pygame.image.load("graphics/scr_rotate.png").convert_alpha()
-bar_sprite_sheet = pygame.image.load("graphics/hud/hit_bar.png").convert_alpha()
-hearts_sprite_sheet = pygame.image.load("graphics/hud/hearts.png").convert_alpha()
-
-ui_1 = pygame.image.load("graphics/hud/equipped_item_ui.png").convert_alpha()
-ui_1 = pygame.transform.scale(ui_1, (66 * 3, 17 * 3))
-
-ui_2 = pygame.image.load("graphics/hud/currency_marker_ui.png").convert_alpha()
-ui_2 = pygame.transform.scale(ui_2, (9 * 3, 16 * 3))
-
-ui_3 = pygame.image.load("graphics/hud/current_event_ui.png")
-ui_3 = pygame.transform.scale(ui_3, (44 * 3, 30 * 3))
-
-ui_4 = pygame.image.load("graphics/hud/shop_timer_display.png")
-ui_4 = pygame.transform.scale(ui_4, (38 * 3, 10 * 3))
-
-numbers_black = pygame.image.load("graphics/hud/zero_to_nine_num_black.png").convert_alpha()
-numbers_white = pygame.image.load("graphics/hud/zero_to_nine_num_white.png").convert_alpha()
-
-character = pygame.image.load("graphics/characters/scr_guy_blue.png").convert_alpha()
-def get_player_spritesheet():
-	print("hello")
-
-equipment = pygame.image.load("graphics/equipment/weapons_icon.png").convert_alpha()
-
-four_buttons = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha()
-m_menu_buttons = pygame.image.load("graphics/user_interface/main_menu_buttons.png").convert_alpha()
-pause_button = pygame.image.load("graphics/user_interface/pause_button.png").convert_alpha()
-
-particles_spritsheet = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha() #fix this by making the texture
 
 def merge_lists(parent, child):
 	for x in range(len(child)):
@@ -90,6 +61,36 @@ class button_maker():
 		self.texture_no = texture
 		self.button_output_type = button_output_type
 
+scr_sprite_sheet = pygame.image.load("graphics/scr_rotate.png").convert_alpha()
+bar_sprite_sheet = pygame.image.load("graphics/hud/hit_bar.png").convert_alpha()
+hearts_sprite_sheet = pygame.image.load("graphics/hud/hearts.png").convert_alpha()
+
+ui_1 = pygame.image.load("graphics/hud/equipped_item_ui.png").convert_alpha()
+ui_1 = pygame.transform.scale(ui_1, (66 * 3, 17 * 3))
+
+ui_2 = pygame.image.load("graphics/hud/currency_marker_ui.png").convert_alpha()
+ui_2 = pygame.transform.scale(ui_2, (9 * 3, 16 * 3))
+
+ui_3 = pygame.image.load("graphics/hud/current_event_ui.png")
+ui_3 = pygame.transform.scale(ui_3, (44 * 3, 30 * 3))
+
+ui_4 = pygame.image.load("graphics/hud/shop_timer_display.png")
+ui_4 = pygame.transform.scale(ui_4, (38 * 3, 10 * 3))
+
+numbers_black = pygame.image.load("graphics/hud/zero_to_nine_num_black.png").convert_alpha()
+numbers_white = pygame.image.load("graphics/hud/zero_to_nine_num_white.png").convert_alpha()
+
+character = pygame.image.load("graphics/characters/scr_guy_blue.png").convert_alpha()
+
+equipment = pygame.image.load("graphics/equipment/weapons_icon.png").convert_alpha()
+
+four_buttons = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha()
+m_menu_buttons = pygame.image.load("graphics/user_interface/main_menu_buttons.png").convert_alpha()
+pause_button = pygame.image.load("graphics/user_interface/pause_button.png").convert_alpha()
+skin_buttons = pygame.image.load("graphics/user_interface/skin_selector_buttons.png").convert_alpha()
+
+particles_spritsheet = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha() #fix this by making the texture
+
 scr_single = gather_frames(scr_sprite_sheet, 9, 9, 3, 8)
 damage_bar = gather_frames(bar_sprite_sheet, 49, 7, 3, 8)
 Frames_heart = gather_frames(hearts_sprite_sheet, 9, 9, 3, 5)
@@ -97,6 +98,47 @@ Frames_heart = gather_frames(hearts_sprite_sheet, 9, 9, 3, 5)
 indiviual_button = gather_frames(four_buttons, 20, 20, 3, 4)
 indiviual_button = merge_lists(indiviual_button, gather_frames(m_menu_buttons, 60, 20, 3, 3))
 indiviual_button = merge_lists(indiviual_button, gather_frames(pause_button, 20, 20, 3, 1))
+indiviual_button = merge_lists(indiviual_button, gather_frames(skin_buttons, 7, 7, 3, 9))
+
+def update_textures():
+	scr_sprite_sheet = pygame.image.load("graphics/scr_rotate.png").convert_alpha()
+	bar_sprite_sheet = pygame.image.load("graphics/hud/hit_bar.png").convert_alpha()
+	hearts_sprite_sheet = pygame.image.load("graphics/hud/hearts.png").convert_alpha()
+
+	ui_1 = pygame.image.load("graphics/hud/equipped_item_ui.png").convert_alpha()
+	ui_1 = pygame.transform.scale(ui_1, (66 * 3 * gd.x_strech, 17 * 3 * gd.x_strech))
+
+	ui_2 = pygame.image.load("graphics/hud/currency_marker_ui.png").convert_alpha()
+	ui_2 = pygame.transform.scale(ui_2, (9 * 3, 16 * 3))
+
+	ui_3 = pygame.image.load("graphics/hud/current_event_ui.png")
+	ui_3 = pygame.transform.scale(ui_3, (44 * 3, 30 * 3))
+
+	ui_4 = pygame.image.load("graphics/hud/shop_timer_display.png")
+	ui_4 = pygame.transform.scale(ui_4, (38 * 3, 10 * 3))
+
+	numbers_black = pygame.image.load("graphics/hud/zero_to_nine_num_black.png").convert_alpha()
+	numbers_white = pygame.image.load("graphics/hud/zero_to_nine_num_white.png").convert_alpha()
+
+	character = pygame.image.load("graphics/characters/scr_guy_blue.png").convert_alpha()
+
+	equipment = pygame.image.load("graphics/equipment/weapons_icon.png").convert_alpha()
+
+	four_buttons = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha()
+	m_menu_buttons = pygame.image.load("graphics/user_interface/main_menu_buttons.png").convert_alpha()
+	pause_button = pygame.image.load("graphics/user_interface/pause_button.png").convert_alpha()
+	skin_buttons = pygame.image.load("graphics/user_interface/skin_selector_buttons.png").convert_alpha()
+
+	particles_spritsheet = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha() #fix this by making the texture
+
+	scr_single = gather_frames(scr_sprite_sheet, 9, 9, 3, 8)
+	damage_bar = gather_frames(bar_sprite_sheet, 49, 7, 3, 8)
+	Frames_heart = gather_frames(hearts_sprite_sheet, 9, 9, 3, 5)
+
+	indiviual_button = gather_frames(four_buttons, 20, 20, 3, 4)
+	indiviual_button = merge_lists(indiviual_button, gather_frames(m_menu_buttons, 60, 20, 3, 3))
+	indiviual_button = merge_lists(indiviual_button, gather_frames(pause_button, 20, 20, 3, 1))
+	indiviual_button = merge_lists(indiviual_button, gather_frames(skin_buttons, 7, 7, 3, 9))
 
 number = [gather_frames(numbers_black, 3, 7, 3, 11), 
           gather_frames(numbers_white, 3, 7, 3, 11)]
@@ -142,24 +184,24 @@ ticking_tool = 0
 
 def flet_button(xcord, ycord, xsize, ysize, value: int = 0):
 	button_blit_tool = indiviual_button[value]
-	button_blit_tool = pygame.transform.scale(button_blit_tool, (xsize, ysize))
-	Screen1.blit(button_blit_tool, (xcord, ycord))
+	button_blit_tool = pygame.transform.scale(button_blit_tool, (xsize* gd.x_strech, ysize* gd.y_strech))
+	Screen1.blit(button_blit_tool, (xcord * gd.x_strech, ycord * gd.y_strech))
 
 def display_num(value, xpos = 0, ypos = 0, colour_number = 0):
 	if value < 0:
-		Screen1.blit(number[colour_number][10], (xpos - 12, ypos))
+		Screen1.blit(number[colour_number][10], ((xpos - 12)* gd.x_strech, ypos * gd.y_strech))
 		value2 = str(value * -1)
 	else:
 		value2 = str(value)
 	for x in range(len(value2)):
 		try:
-			Screen1.blit(number[colour_number][int(value2[x])], (xpos + 12 * x, ypos))
+			Screen1.blit(number[colour_number][int(value2[x])], ((xpos + 12 * x)* gd.x_strech, ypos * gd.y_strech))
 		except:
-			Screen1.blit(number[colour_number][0], (xpos + 12 * x, ypos))
+			Screen1.blit(number[colour_number][0], ((xpos + 12 * x) * gd.x_strech, ypos * gd.y_strech))
 
 def display_wallet(xcord, ycord, scr_count = 0, money_count = 0, money_display_move = 0):
 	
-	Screen1.blit(ui_2, (money_display_move, ycord))
+	Screen1.blit(ui_2, (money_display_move * gd.x_strech, ycord * gd.y_strech))
 	display_num(scr_count, xcord, ycord)
 	display_num(money_count, xcord, ycord + 27)
 
@@ -193,24 +235,24 @@ def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_val
 		print("health gone up to much")
 		bar = 8
 
-	Screen1.blit(mirror_image(ui_1, mirror), (x_cord, y_cord))
-	Screen1.blit(mirror_image(damage_bar[bar], mirror), (bar_add_x, y_cord + 54))
+	Screen1.blit(mirror_image(ui_1, mirror), (x_cord * gd.x_strech, y_cord * gd.y_strech))
+	Screen1.blit(mirror_image(damage_bar[bar], mirror), (bar_add_x * gd.x_strech, (y_cord + 54)* gd.y_strech))
 
 	display_wallet(number_x_offset, y_cord + 114, scr_value, money_value, money_display_move = money_display)
 
 	for x in range(3):
-		Screen1.blit(mirror_image(Frames_heart[hearts[x]], mirror), (bar_add_x + mirror_buff[x], y_cord + 78))
+		Screen1.blit(mirror_image(Frames_heart[hearts[x]], mirror), ((bar_add_x + mirror_buff[x]) * gd.x_strech, (y_cord + 78)* gd.y_strech))
 
-	Screen1.blit(mirror_image(held_equipment[equip_slot_1], mirror), (x_cord + held_equipment_mirror[0], y_cord + 6))
-	Screen1.blit(mirror_image(held_equipment[equip_slot_2], mirror), (x_cord + held_equipment_mirror[1], y_cord + 6))
-	Screen1.blit(mirror_image(held_equipment[equip_slot_3], mirror), (x_cord + held_equipment_mirror[2], y_cord + 6))
+	Screen1.blit(mirror_image(held_equipment[equip_slot_1], mirror), ((x_cord + held_equipment_mirror[0])* gd.x_strech, (y_cord + 6)* gd.y_strech))
+	Screen1.blit(mirror_image(held_equipment[equip_slot_2], mirror), ((x_cord + held_equipment_mirror[1])* gd.x_strech, (y_cord + 6)* gd.y_strech))
+	Screen1.blit(mirror_image(held_equipment[equip_slot_3], mirror), ((x_cord + held_equipment_mirror[2])* gd.x_strech, (y_cord + 6)* gd.y_strech))
 
 def make_event_display(time, xpos = 333, ypos = 9):
-	Screen1.blit(ui_3, (xpos, ypos))
+	Screen1.blit(ui_3, (xpos * gd.x_strech, ypos * gd.y_strech))
 	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
 
 def make_shop_display(time, xpos = 342, ypos = 370):
-	Screen1.blit(ui_4, (xpos, ypos))
+	Screen1.blit(ui_4, (xpos * gd.x_strech, ypos * gd.y_strech))
 	display_num(time, xpos + 51 - 2, ypos + 3)
 
 def remove_empty_lists(to_be_cut: list, area_to_look_at = 0):
@@ -280,3 +322,4 @@ while Game_active:
 	ticking_tool += 1
 	if ticking_tool % 5 == 0:
 		animation_tick += 1
+	gd.calc_strech()
