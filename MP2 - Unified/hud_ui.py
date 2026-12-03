@@ -64,6 +64,9 @@ class button_maker():
 scr_sprite_sheet = pygame.image.load("graphics/scr_rotate.png").convert_alpha()
 bar_sprite_sheet = pygame.image.load("graphics/hud/hit_bar.png").convert_alpha()
 hearts_sprite_sheet = pygame.image.load("graphics/hud/hearts.png").convert_alpha()
+event_sprite_sheet = pygame.image.load("graphics/hud/current_event_sprite_sheet.png").convert_alpha()
+current_event = gather_frames(event_sprite_sheet, 16, 16, 3, 14)
+
 
 ui_1 = pygame.image.load("graphics/hud/equipped_item_ui.png").convert_alpha()
 ui_1 = pygame.transform.scale(ui_1, (66 * 3, 17 * 3))
@@ -90,7 +93,7 @@ pause_button = pygame.image.load("graphics/user_interface/pause_button.png").con
 
 skin_buttons = pygame.image.load("graphics/user_interface/skin_selector_buttons.png").convert_alpha()
 
-particles_spritsheet = pygame.image.load("graphics/user_interface/four_buttons.png").convert_alpha() #fix this by making the texture
+particles_spritsheet = pygame.image.load("graphics/hazard_effects.png").convert_alpha() #fix this by making the texture
 
 scr_single = gather_frames(scr_sprite_sheet, 9, 9, 3, 8)
 damage_bar = gather_frames(bar_sprite_sheet, 49, 7, 3, 8)
@@ -108,7 +111,7 @@ number = [gather_frames(numbers_black, 3, 7, 3, 11),
 held_equipment = gather_frames(equipment, 13, 13, 3, 75)
 held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_22.png"), 13, 13, 3, 22) # temp
 
-particle_textures = gather_frames(particles_spritsheet, 9, 9, 3, 5)
+particle_textures = [gather_frames(particles_spritsheet, 9, 9, 3, 5), gather_frames(particles_spritsheet, 9, 9, 3, 5, 1)]
 
 player = {
 	"walk": gather_frames(character, 13, 21, 4, 5),
@@ -162,7 +165,6 @@ def display_num(value, xpos = 0, ypos = 0, colour_number = 0):
 			Screen1.blit(number[colour_number][0], ((xpos + 12 * x), ypos ))
 
 def display_wallet(xcord, ycord, scr_count = 0, money_count = 0, money_display_move = 0):
-	
 	Screen1.blit(ui_2, (money_display_move, ycord))
 	display_num(scr_count, xcord, ycord)
 	display_num(money_count, xcord, ycord + 27)
@@ -209,8 +211,9 @@ def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_val
 	Screen1.blit(mirror_image(held_equipment[equip_slot_2], mirror), ((x_cord + held_equipment_mirror[1]), y_cord + 6))
 	Screen1.blit(mirror_image(held_equipment[equip_slot_3], mirror), ((x_cord + held_equipment_mirror[2]), y_cord + 6))
 
-def make_event_display(time, xpos = 333, ypos = 9):
+def make_event_display(time, xpos = 333, ypos = 9, event = 14):
 	Screen1.blit(ui_3, (xpos, ypos))
+	Screen1.blit(current_event[event -1], (xpos + 42, ypos + 6))
 	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
 
 def make_shop_display(time, xpos = 342, ypos = 370):
@@ -231,9 +234,12 @@ def remove_empty_lists(to_be_cut: list, area_to_look_at = 0):
 def blit_particles(particles):
 	try:
 		for x in range(len(particles)): # blits the particles
+			size = 0
+			if particles[x][2] <= 30:
+				size = 1
 			particles[x][0] += wobble(return_bol= True, spread= 1)
 			particles[x][1] += wobble(return_bol= True, spread= 1)
-			Screen1.blit(particle_textures[particles[x][3]], (particles[x][0], particles[x][1]))
+			Screen1.blit(particle_textures[size][particles[x][3]], (particles[x][0], particles[x][1]))
 			particles[x][2] -= 1
 			remove_empty_lists(particles, 2)
 	except:
