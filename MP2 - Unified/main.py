@@ -19,37 +19,45 @@ color3 = (200, 200, 255)
 animation_tick = 0
 ticking_tool = 0
 
+def general_events(event):
+	if event.type == pygame.QUIT:
+		gd.Game_active = False
+	if event.type == pygame.MOUSEBUTTONDOWN:
+		if event.button == 1:
+			for x in range(len(gd.buttons)):
+					if (gd.buttons[x].x_cord < event.pos[0] < gd.buttons[x].x_cord_max ) and (gd.buttons[x].y_cord < event.pos[1] < gd.buttons[x].y_cord_max):
+						if gd.buttons[x].button_output_type == "set_page":
+							gd.page = gd.buttons[x].page_output
+						elif gd.buttons[x].button_output_type == "call_function":
+							print(gd.buttons[x].page_output)
+						elif gd.buttons[x].button_output_type == "skin_change":
+							print(f"set skin to {gd.buttons[x].page_output}")
+							mov.player1.frames = ui.get_player_texture2(gd.buttons[x].page_output)
+
 while gd.Game_active:
 	if gd.page == "title":
-		gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 300, x_size= 180, y_size= 60, texture= 4, set_page_to= "battle1v1"),
-	 		ui.button_maker(x_cord= 300, y_cord= 300, x_size= 180, y_size= 60, texture= 5, set_page_to= "battlevbot"),
-	 		ui.button_maker(x_cord= 500, y_cord= 300, x_size= 180, y_size= 60, texture= 6, set_page_to= "settings")]
+		gd.buttons = [ui.button_maker(x_cord= gd.x_size/2 - 300, y_cord= gd.y_size - 100 * gd.y_strech, x_size= 180, y_size= 60, texture= 4, set_page_to= "battle1v1"),
+	 		ui.button_maker(x_cord= gd.x_size/2 - 100, y_cord= gd.y_size - 100 * gd.y_strech, x_size= 180, y_size= 60, texture= 5, set_page_to= "battlevbot"),
+	 		ui.button_maker(x_cord= gd.x_size/2 + 100, y_cord= gd.y_size - 100 * gd.y_strech, x_size= 180, y_size= 60, texture= 6, set_page_to= "settings")]
 		for event in pygame.event.get():
-			if event.type == pygame.QUIT:
-				gd.Game_active = False
+			general_events(event)
 			if event.type == pygame.KEYDOWN:
 				if event.key == pygame.K_0:
 					pygame.display.toggle_fullscreen()
-
-		if event.type == pygame.MOUSEBUTTONDOWN:
-			if event.button == 1:
-				for x in range(len(gd.buttons)):
-					if (gd.buttons[x].x_cord * gd.x_strech < event.pos[0] < gd.buttons[x].x_cord_max * gd.x_strech) and (gd.buttons[x].y_cord * gd.y_strech < event.pos[1] < gd.buttons[x].y_cord_max * gd.y_strech):
-						gd.page = gd.buttons[x].page_output
+			if event.type == pygame.MOUSEBUTTONDOWN:
+				if event.button == 1:
 					if (event.pos[0] < 10) and (event.pos[1] < 10):
 						print("egg")
-
 		Screen1.fill(color)
 
 	if gd.page == "battle1v1":
 		gd.current_match = "1v1"
-		gd.buttons = [ui.button_maker(x_cord= 740, y_cord= 340, texture= 7, set_page_to= "pause"),
-		           ui.button_maker(200, 100, set_page_to= "shop", button_output_type = "call_function"), #temporary
-				   ui.button_maker(100, 100, set_page_to= "shop") ] # temporary
+		gd.buttons = [ui.button_maker(x_cord= gd.x_size - 60, y_cord= gd.y_size - 60, texture= 7, set_page_to= "pause"),
+		      ui.button_maker(200, 100, set_page_to= "shop", button_output_type = "call_function"), #temporary
+				  ui.button_maker(100, 100, set_page_to= "shop") ] # temporary
 
 		for event in pygame.event.get():
-			if event.type == pygame.QUIT:
-				gd.Game_active = False
+			general_events(event)
 			if mov.rogue_display_timer == 0:
 				if event.type == pygame.KEYDOWN:
 					if event.key == pygame.K_0:
@@ -59,37 +67,33 @@ while gd.Game_active:
 						mov.player1.velocity.y = -15
 						mov.player1.on_ground = False
 					if event.key == pygame.K_a:
-						mov.player1.moving_left = True
+						mov.player1.velocity.x -= 2
+						mov.player1.facing = -1
 					if event.key == pygame.K_d:
-						mov.player1.moving_right = True
+						mov.player1.velocity.x += 2
+						mov.player1.facing = 1
 					if event.key == pygame.K_UP and mov.player2.on_ground:
-						mov.player2.velocity. y = -15
+						mov.player2.velocity.y = -15
 						mov.player2.on_ground = False
 					if event.key == pygame.K_LEFT:
-						mov.player2.moving_left = True
+						mov.player2.velocity.x -=2
+						mov.player2.facing = -1
 					if event.key == pygame.K_RIGHT:
-						mov.player2.moving_right = True
+						mov.player2.velocity.x += 2
+						mov.player2.facing = 1
 					if event.key == pygame.K_s and mov.player1.alive():
 						mov.player1.fire()
 					if event.key == pygame.K_DOWN and mov.player2.alive():
 						mov.player2.fire()
 			if event.type == pygame.KEYUP:
 				if event.key == pygame.K_a:
-					mov.player1.moving_left = False
+					mov.player1.velocity.x += 2
 				if event.key == pygame.K_d:
-					mov.player1.moving_right = False
+					mov.player1.velocity.x -= 2
 				if event.key == pygame.K_LEFT:
-					mov.player2.moving_left = False
+					mov.player2.velocity.x += 2
 				if event.key == pygame.K_RIGHT:
-					mov.player2.moving_right = False
-			if event.type == pygame.MOUSEBUTTONDOWN:
-				if event.button == 1:
-					for x in range(len(gd.buttons)):
-						if (gd.buttons[x].x_cord * gd.x_strech < event.pos[0] < gd.buttons[x].x_cord_max * gd.x_strech) and (gd.buttons[x].y_cord * gd.y_strech < event.pos[1] < gd.buttons[x].y_cord_max * gd.y_strech):
-							if gd.buttons[x].button_output_type == "set_page":
-								gd.page = gd.buttons[x].page_output
-							elif gd.buttons[x].button_output_type == "call_function":
-								print(gd.buttons[x].page_output) # work on more
+					mov.player2.velocity.x -= 2
 							
 		if mov.rogue_display_timer == 0:
 			if ticking_tool%60==0:
@@ -102,7 +106,7 @@ while gd.Game_active:
 			mov.player1.update(mov.gravity, mov.floor_y)
 			mov.player2.update(mov.gravity, mov.floor_y)
 			mov.update_bullets()
-		mov.timexm=1
+		mov.timexm=50
 
 		Screen1.fill((100,0,0))
 
@@ -117,13 +121,13 @@ while gd.Game_active:
 			Screen1.blit(mov.active_rogue_img, img_rect)
 			mov.rogue_display_timer -= 1
 
-		ui.make_event_display(s_time_round)
-		ui.make_shop_display(total_time)
+		ui.make_event_display(s_time_round, (gd.x_size / 2) - 67)
+		ui.make_shop_display(total_time, (gd.x_size / 2) - 58, gd.y_size - 30)
 		
 		#ui.display_num(total_time, 400, 360, 1)
 		#ui.display_num(s_time_round, 400, 75, 1)
 		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money)
-		ui.make_hud(585, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money)
+		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money)
 		
 	if gd.page == "battlevbot":
 		gd.current_match = "vbot"
@@ -134,7 +138,7 @@ while gd.Game_active:
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if event.button == 1:
 					for x in range(len(gd.buttons)):
-						if (gd.buttons[x].x_cord * gd.x_strech < event.pos[0] < gd.buttons[x].x_cord_max * gd.x_strech) and (gd.buttons[x].y_cord * gd.y_strech < event.pos[1] < gd.buttons[x].y_cord_max * gd.y_strech):
+						if (gd.buttons[x].x_cord < event.pos[0] < gd.buttons[x].x_cord_max ) and (gd.buttons[x].y_cord < event.pos[1] < gd.buttons[x].y_cord_max ):
 							gd.page = gd.buttons[x].page_output
 
 
@@ -147,28 +151,31 @@ while gd.Game_active:
 		ui.make_hud(15, 15, False, 1, 2, 3, 4)
 
 	if gd.page == "settings":
-		gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 200, x_size= 100, y_size= 100, texture= 0, set_page_to= "title")]
+		gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 200, x_size= 100, y_size= 100, texture= 0, set_page_to= "title"),
+		              ui.button_maker(x_cord= gd.x_size/4, y_cord= gd.y_size/2, x_size= 21, y_size= 21, texture= 8, set_page_to= "_red", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4 + 27, y_cord= gd.y_size/2, x_size= 21, y_size= 21, texture= 9, set_page_to= "_orange", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4 + 54, y_cord= gd.y_size/2, x_size= 21, y_size= 21, texture= 10, set_page_to= "_yellow", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4, y_cord= gd.y_size/2 + 27, x_size= 21, y_size= 21, texture= 11, set_page_to= "_green", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4 + 27, y_cord= gd.y_size/2 + 27, x_size= 21, y_size= 21, texture= 12, set_page_to= "_blue", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4 + 54, y_cord= gd.y_size/2 + 27, x_size= 21, y_size= 21, texture= 13, set_page_to= "_purple", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 14, set_page_to= "_cyan", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4 + 27, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 15, set_page_to= "_pink", button_output_type= "skin_change"),
+		              ui.button_maker(x_cord= gd.x_size/4 + 54, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 16, set_page_to= "_grey", button_output_type= "skin_change")]
 		for event in pygame.event.get():
-			if event.type == pygame.QUIT:
-				gd.Game_active = False
-		if event.type == pygame.MOUSEBUTTONDOWN:
-			if event.button == 1:
-				for x in range(len(gd.buttons)):
-					if (gd.buttons[x].x_cord * gd.x_strech < event.pos[0] < gd.buttons[x].x_cord_max * gd.x_strech) and (gd.buttons[x].y_cord * gd.y_strech < event.pos[1] < gd.buttons[x].y_cord_max * gd.y_strech):
-						gd.page = gd.buttons[x].page_output
+			general_events(event)
 						
 		Screen1.fill(color3)
 
 	if gd.page == "pause":
 		gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 200, x_size= 100, y_size= 100, texture= 0, set_page_to= "battle"+ gd.current_match),
-		           ui.button_maker(x_cord= 200, y_cord= 200, x_size= 100, y_size= 100, texture= 1, set_page_to= "title")]
+		      ui.button_maker(x_cord= 200, y_cord= 200, x_size= 100, y_size= 100, texture= 1, set_page_to= "title")]
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 				gd.Game_active = False
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if event.button == 1:
 					for x in range(len(gd.buttons)):
-						if (gd.buttons[x].x_cord * gd.x_strech < event.pos[0] < gd.buttons[x].x_cord_max * gd.x_strech) and (gd.buttons[x].y_cord * gd.y_strech < event.pos[1] < gd.buttons[x].y_cord_max * gd.y_strech):
+						if (gd.buttons[x].x_cord < event.pos[0] < gd.buttons[x].x_cord_max ) and (gd.buttons[x].y_cord < event.pos[1] < gd.buttons[x].y_cord_max ):
 							gd.page = gd.buttons[x].page_output
 						if gd.page == "title":
 							s_time_round=0
