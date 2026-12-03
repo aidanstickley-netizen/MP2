@@ -20,6 +20,8 @@ animation_tick = 0
 ticking_tool = 0
 
 def general_events(event):
+	if event.type == pygame.WINDOWRESIZED:
+		gd.calc_strech()
 	if event.type == pygame.QUIT:
 		gd.Game_active = False
 	if event.type == pygame.MOUSEBUTTONDOWN:
@@ -137,7 +139,6 @@ while gd.Game_active:
 						if (gd.buttons[x].x_cord < event.pos[0] < gd.buttons[x].x_cord_max ) and (gd.buttons[x].y_cord < event.pos[1] < gd.buttons[x].y_cord_max ):
 							gd.page = gd.buttons[x].page_output
 
-
 		Screen1.fill(color3)
 
 		ui.make_event_display(42)
@@ -189,5 +190,4 @@ while gd.Game_active:
 	ticking_tool += 1
 	if ticking_tool % 5 == 0:
 		animation_tick += 1
-	gd.calc_strech()
 	#ui.tick_event_popup() fix
