@@ -23,6 +23,8 @@ class player(pygame.sprite.Sprite):
         self.frames = frames
         self.frame_index: float = 0.0
         self.velocity = pygame.math.Vector2(0, 0)
+        self.moving_left = False
+        self.moving_right = False
         self.knockback = pygame.math.Vector2(0, 0)
         self.state = "idle"
         self.mirror= False
@@ -43,6 +45,15 @@ class player(pygame.sprite.Sprite):
         self.last_shot_time: int = 0
         self.on_ground = False
     def update(self, gravity, floor_y):
+            self.velocity.x = 0
+            if self.moving_left:
+                self.velocity.x = -2
+                self.facing = -1
+            elif self.moving_right:
+                self.velocity.x = 2
+                self.facing = 1
+            else:
+                self.velocity.x = 0
             self.velocity.y += gravity
             total_velocity = self.velocity + self.knockback
             self.rect.move_ip(total_velocity)
