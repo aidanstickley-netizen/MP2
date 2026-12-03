@@ -67,33 +67,29 @@ while gd.Game_active:
 						mov.player1.velocity.y = -15
 						mov.player1.on_ground = False
 					if event.key == pygame.K_a:
-						mov.player1.velocity.x -= 2
-						mov.player1.facing = -1
+						mov.player1.moving_left = True
 					if event.key == pygame.K_d:
-						mov.player1.velocity.x += 2
-						mov.player1.facing = 1
+						mov.player1.moving_right = True
 					if event.key == pygame.K_UP and mov.player2.on_ground:
 						mov.player2.velocity.y = -15
 						mov.player2.on_ground = False
 					if event.key == pygame.K_LEFT:
-						mov.player2.velocity.x -=2
-						mov.player2.facing = -1
+						mov.player2.moving_left = True
 					if event.key == pygame.K_RIGHT:
-						mov.player2.velocity.x += 2
-						mov.player2.facing = 1
+						mov.player2.moving_right = True
 					if event.key == pygame.K_s and mov.player1.alive():
 						mov.player1.fire()
 					if event.key == pygame.K_DOWN and mov.player2.alive():
 						mov.player2.fire()
 			if event.type == pygame.KEYUP:
 				if event.key == pygame.K_a:
-					mov.player1.velocity.x += 2
+					mov.player1.moving_left = False
 				if event.key == pygame.K_d:
-					mov.player1.velocity.x -= 2
+					mov.player1.moving_right = False
 				if event.key == pygame.K_LEFT:
-					mov.player2.velocity.x += 2
+					mov.player2.moving_left = False
 				if event.key == pygame.K_RIGHT:
-					mov.player2.velocity.x -= 2
+					mov.player2.moving_right = False
 							
 		if mov.rogue_display_timer == 0:
 			if ticking_tool%60==0:
