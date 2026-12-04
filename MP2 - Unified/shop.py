@@ -1,12 +1,14 @@
 import pygame
 import test as mov
-import hud_ui as ui
 import global_data as gd
 
 
 def general_events(event):
 	if event.type == pygame.QUIT:
 		gd.Game_active = False
+	if event.type == pygame.KEYDOWN:
+		if event.key == pygame.K_F11:
+			pygame.display.toggle_fullscreen()
 	if event.type == pygame.MOUSEBUTTONDOWN:
 		if event.button == 1:
 			for x in range(len(gd.buttons)):
@@ -17,10 +19,10 @@ def general_events(event):
 							print(gd.buttons[x].page_output)
 						elif gd.buttons[x].button_output_type == "skin_change":
 							print(f"set skin to {gd.buttons[x].page_output}")
-							mov.player1.frames = ui.get_player_texture2(gd.buttons[x].page_output)
+							mov.player1.frames = mov.ui.get_player_texture2(gd.buttons[x].page_output)
 
 
 def shop_main():
-	gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 200, x_size= 100, y_size= 100, texture= 0, set_page_to= "battle"+ gd.current_match)]
+	gd.buttons = [mov.ui.button_maker(x_cord= 100, y_cord= 200, x_size= 100, y_size= 100, texture= 0, set_page_to= "battle"+ gd.current_match)]
 	for event in pygame.event.get():
 		general_events(event)

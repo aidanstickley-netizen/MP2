@@ -64,6 +64,7 @@ class button_maker():
 scr_sprite_sheet = pygame.image.load("graphics/scr_rotate.png").convert_alpha()
 bar_sprite_sheet = pygame.image.load("graphics/hud/hit_bar.png").convert_alpha()
 hearts_sprite_sheet = pygame.image.load("graphics/hud/hearts.png").convert_alpha()
+
 event_sprite_sheet = pygame.image.load("graphics/hud/current_event_sprite_sheet.png").convert_alpha()
 current_event = gather_frames(event_sprite_sheet, 16, 16, 3, 14)
 
