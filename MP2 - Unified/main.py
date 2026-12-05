@@ -121,7 +121,7 @@ while gd.Game_active:
 
 		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
 			if mov.rogue_y < 180:
-				mov.rogue_y += 0.8
+				mov.rogue_y += 1.8
 			img_rect = mov.active_rogue_img.get_rect(center=(400, int(mov.rogue_y)))
 			Screen1.blit(mov.active_rogue_img, img_rect)
 			mov.rogue_display_timer -= 1
@@ -191,8 +191,8 @@ while gd.Game_active:
 
 		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
 			if mov.rogue_y < 180:
-				mov.rogue_y += 0.8
-			img_rect = mov.active_rogue_img.get_rect(center=(400, int(mov.rogue_y)))
+				mov.rogue_y += 1.8
+			img_rect = mov.active_rogue_img.get_rect(center=(gd.x_size / 2, int(mov.rogue_y)))
 			Screen1.blit(mov.active_rogue_img, img_rect)
 			mov.rogue_display_timer -= 1
 
@@ -233,6 +233,10 @@ while gd.Game_active:
 		Screen1.blit(mov.player2.frames["walk"][animation_tick%5], (gd.x_size/4 * 3 - 27, 100))
 
 	if gd.page == "pause":
+		mov.player1.moving_left=False
+		mov.player2.moving_left=False
+		mov.player1.moving_right=False
+		mov.player2.moving_right=False
 		gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 100, x_size= gd.x_size - 200, y_size= gd.y_size - 200, texture= 3, button_output_type= ""), 
 			  ui.button_maker(x_cord= gd.x_size/2 - 220, y_cord= gd.y_size/2, x_size= 180, y_size= 60, texture= 0, set_page_to= "battle"+ gd.current_match),
 		      ui.button_maker(x_cord= gd.x_size/2 + 40, y_cord= gd.y_size/2, x_size= 180, y_size= 60, texture= 1, set_page_to= "title")]

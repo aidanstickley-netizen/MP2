@@ -193,6 +193,10 @@ def rogueEvents(player1,player2):
     resetrougeframe()
     rogue=random.randint(1,15)
     active_rogue_img = rogueFrames[rogue - 1]
+    player1.moving_left=False
+    player2.moving_left=False
+    player1.moving_right=False
+    player2.moving_right=False
     player1.velocity.x = 0
     player2.velocity.x = 0
     rogue_display_timer = 180
@@ -207,6 +211,9 @@ def rogueEvents(player1,player2):
     elif rogue == 2 and rxo==True:
         timexm=2
     elif rogue == 3 and rxo==True:
+        temp = player1.hearts
+        player1.hearts=player2.hearts
+        player2.hearts=temp
         temp = player1.hp
         player1.hp=player2.hp
         player2.hp=temp
@@ -455,7 +462,7 @@ while gameactive:
     Bullet_list.draw(screen1)
     if rogue_display_timer > 0 and active_rogue_img is not None:
         if rogue_y < 90:
-            rogue_y += 0.8  # Lower this (e.g., 0.4) for an even slower creep
+            rogue_y += 1.8  # Lower this (e.g., 0.4) for an even slower creep
         img_rect = active_rogue_img.get_rect(center=(400, int(rogue_y)))
         screen1.blit(active_rogue_img, img_rect)
         rogue_display_timer -= 1
