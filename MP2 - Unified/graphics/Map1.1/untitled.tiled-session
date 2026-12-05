@@ -1,0 +1,33 @@
+{
+    "activeFile": "untitled.tmx",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "fileStates": {
+        "pixil-frame-0.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 23
+        },
+        "untitled.tmx": {
+            "scale": 2,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 257.5,
+                "y": 134.75
+            }
+        }
+    },
+    "last.imagePath": "C:/Users/maram/Downloads",
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "openFiles": [
+        "untitled.tmx"
+    ],
+    "project": "untitled.tiled-project",
+    "recentFiles": [
+        "untitled.tmx",
+        "pixil-frame-0.tsx"
+    ],
+    "tileset.lastUsedFormat": "tsx"
+}
