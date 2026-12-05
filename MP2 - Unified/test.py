@@ -17,6 +17,8 @@ rogue_display_timer = 0
 rogue_y = -100.0
 rogueFramesSheat=SpriteSheet(pygame.image.load("graphics/events orderd.png").convert_alpha())
 rogueFrames=[rogueFramesSheat.get_image(i,428,240,0.5) for i in range(15)]
+sheat_bullet_temp=SpriteSheet(pygame.image.load("graphics/equipment/dde.png").convert_alpha())
+bullet_temp=sheat_bullet_temp.get_image(0,160,280,0.05)
 class player(pygame.sprite.Sprite):
     def __init__(self, frames: dict[str, pygame.Surface], name: str, spawning_location):
         super().__init__()
@@ -116,7 +118,7 @@ class player(pygame.sprite.Sprite):
             bullet = weapon.create_bullet(self.rect.center, self.facing * 10, owner=self)
             Bullet_list.add(bullet)
 class WeponsOptriom:
-    def __init__(self, name: str, damage: int, cost: int, currency_type: str, cooldown: int, hit_effect: int, crit_chance: float, aoe: bool, short: bool = False):
+    def __init__(self, name: str, damage: int, cost: int, currency_type: str, cooldown: int, hit_effect: int, crit_chance: float, aoe: bool, image: pygame.Surface,short: bool = False):
         self.name= name
         self.damage= damage
         self.cost= cost
@@ -125,6 +127,7 @@ class WeponsOptriom:
         self.hit_effect= hit_effect
         self.crit_chance= crit_chance
         self.aoe= aoe
+        self.image=image
         self.melee=short
     def create_bullet(self, spawning_location, direction, owner):
         is_crit = random.random() < self.crit_chance
@@ -168,6 +171,8 @@ def reset():
     player1.rect.x = 100
     player1.rect.y = 200
     player1.velocity = pygame.math.Vector2(0, 0)
+    player1.moving_left = False
+    player1.moving_right = False
     player2.hp = 8
     player2.hearts = 12
     player2.rings = 10
@@ -175,6 +180,8 @@ def reset():
     player2.rect.x = 600
     player2.rect.y = 200
     player2.velocity = pygame.math.Vector2(0, 0)
+    player2.moving_left = False
+    player2.moving_right = False
     Bullet_list.empty()
     if not player1.alive():
         sprites_list1.add(player1)
@@ -188,7 +195,7 @@ def rogueEvents(player1,player2):
     active_rogue_img = rogueFrames[rogue - 1]
     player1.velocity.x = 0
     player2.velocity.x = 0
-    rogue_display_timer = 600
+    rogue_display_timer = 180
     rxo=True
     if player1.alive() and player2.alive():
         rxo=True
@@ -281,45 +288,45 @@ effects = {
     6: {"name": "stun", "damage_per_tick": 0, "duration": 1},
 }
 weapons_database = {
-    "RPG": WeponsOptriom("RPG", 95, 80, "rings",20, 1, 0.05, True),
-    "tommy gun": WeponsOptriom("tommy gun", 45, 35, "rings",1, 1, 0.10, True),
-    "bat w nails": WeponsOptriom("bat w nails", 6, 2, "rings",1, 2, 0.10, False,True),
-    "Plasma Cannon": WeponsOptriom("Plasma Cannon", 85, 75, "money",12, 4, 0.10, True),
-    "Rocket Barrage": WeponsOptriom("Rocket Barrage", 55, 45, "rings",14, 1, 0.05, True),
-    "Laser Pistol": WeponsOptriom("Laser Pistol", 22, 25, "money",4, 1, 0.15, False),
-    "Nanite Spike": WeponsOptriom("Nanite Spike", 7, 3, "rings",3, 3, 0.25, False,True),
-    "Smoke Slash": WeponsOptriom("Smoke Slash", 40, 22, "rings",9, 6, 0.15, True),
-    "Katana Strike": WeponsOptriom("Katana Strike", 32, 18, "rings",4, 2, 0.20, False),
-    "Shuriken Storm": WeponsOptriom("Shuriken Storm", 24, 14, "rings",2, 1, 0.05, True),
-    "Kunai Throw": WeponsOptriom("Kunai Throw", 12, 8, "rings",1, 1, 0.10, False),
-    "lighting": WeponsOptriom("lighting", 90, 60, "money",18, 6, 0.15, False),
-    "fireball": WeponsOptriom("fireball", 50, 35, "money",14, 4, 0.10, True),
-    "arcane missile": WeponsOptriom("Arcane Missile", 18, 12, "money", 2, 1, 0.20, False),
-    "venom cloud": WeponsOptriom("Venom Cloud", 15, 25, "money", 11, 3, 0.05, True),
-    "meteor shower": WeponsOptriom("Meteor Shower", 140, 110, "money", 25, 4, 0.10, True),
-    "blood siphon": WeponsOptriom("Blood Siphon", 35, 40, "money", 10, 2, 0.10, False),
-    "chain lightning": WeponsOptriom("Chain Lightning", 65, 55, "money", 14, 6, 0.15, True),
-    "water jet": WeponsOptriom("Water Jet", 20, 15, "money", 4, 1, 0.10, False),
-    "solar flare": WeponsOptriom("Solar Flare", 80, 70, "money", 16, 4, 0.15, True),
-    "necrotic touch": WeponsOptriom("Necrotic Touch", 42, 32, "money", 8, 5, 0.10, False),
-    "eldritch blast": WeponsOptriom("Eldritch Blast", 55, 45, "money", 7, 1, 0.20, False),
-    "frost nova": WeponsOptriom("Frost Nova", 45, 38, "money", 13, 6, 0.05, True),
-    "earth magic": WeponsOptriom("earth magic", 30, 22, "money",12, 1, 0.05, True),
-    "wind magic": WeponsOptriom("wind magic", 16, 10, "money",6, 1, 0.10, False),
-    "bone spear": WeponsOptriom("Bone Spear", 38, 30, "money",15, 2, 0.15, False),
-    "shadow bolt": WeponsOptriom("Shadow Bolt", 25, 18, "money",9, 1, 0.10, False),
-    "zombie bite": WeponsOptriom("Zombie Bite", 15, 10, "money",5, 3, 0.05, False),
-    "scythe swing": WeponsOptriom("Scythe Swing", 5, 2, "money",3, 2, 0.15, True,True),
-    "bare fists": WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False,True),
-    "plunger": WeponsOptriom("plunger", 199, 150, "rings",15, 3, 0.05, False),
-    "Broom": WeponsOptriom("Broom", 150, 200, "rings",12, 1, 0.05, False),
-    "bic lighter": WeponsOptriom("bic lighter", 100, 300, "money",7, 4, 0.10, False,True),
-    "Axe": WeponsOptriom("Axe", 200, 300, "rings",14, 2, 0.15, False,True),
-    "curtainrod": WeponsOptriom("curtainrod", 200, 300, "rings",14, 1, 0.05, False,True),
-    "watermelon": WeponsOptriom("watermelon", 400, 300, "rings",17, 1, 0.02, True),
-    "Rusty nail": WeponsOptriom("Rusty nail", 100, 400, "rings",12, 5, 0.10, False),
-    "towel": WeponsOptriom("towel", 200, 500, "rings",7, 1, 0.05, False),
-    "Floor tile": WeponsOptriom("Floor tile", 550, 689, "rings",4, 2, 0.05, True),
+    "RPG": WeponsOptriom("RPG", 95, 80, "rings",20, 1, 0.05, True,bullet_temp),
+    "tommy gun": WeponsOptriom("tommy gun", 45, 35, "rings",1, 1, 0.10, True,bullet_temp),
+    "bat w nails": WeponsOptriom("bat w nails", 6, 2, "rings",1, 2, 0.10, False,bullet_temp,True),
+    "Plasma Cannon": WeponsOptriom("Plasma Cannon", 85, 75, "money",12, 4, 0.10, True,bullet_temp),
+    "Rocket Barrage": WeponsOptriom("Rocket Barrage", 55, 45, "rings",14, 1, 0.05, True,bullet_temp),
+    "Laser Pistol": WeponsOptriom("Laser Pistol", 22, 25, "money",4, 1, 0.15, False,bullet_temp),
+    "Nanite Spike": WeponsOptriom("Nanite Spike", 7, 3, "rings",3, 3, 0.25, False,bullet_temp,True),
+    "Smoke Slash": WeponsOptriom("Smoke Slash", 40, 22, "rings",9, 6, 0.15, True,bullet_temp),
+    "Katana Strike": WeponsOptriom("Katana Strike", 32, 18, "rings",4, 2, 0.20, False,bullet_temp),
+    "Shuriken Storm": WeponsOptriom("Shuriken Storm", 24, 14, "rings",2, 1, 0.05, True,bullet_temp),
+    "Kunai Throw": WeponsOptriom("Kunai Throw", 12, 8, "rings",1, 1, 0.10, False,bullet_temp),
+    "lighting": WeponsOptriom("lighting", 90, 60, "money",18, 6, 0.15, False,bullet_temp),
+    "fireball": WeponsOptriom("fireball", 50, 35, "money",14, 4, 0.10, True,bullet_temp),
+    "arcane missile": WeponsOptriom("Arcane Missile", 18, 12, "money", 2, 1, 0.20, False,bullet_temp),
+    "venom cloud": WeponsOptriom("Venom Cloud", 15, 25, "money", 11, 3, 0.05, True,bullet_temp),
+    "meteor shower": WeponsOptriom("Meteor Shower", 140, 110, "money", 25, 4, 0.10, True,bullet_temp),
+    "blood siphon": WeponsOptriom("Blood Siphon", 35, 40, "money", 10, 2, 0.10, False,bullet_temp),
+    "chain lightning": WeponsOptriom("Chain Lightning", 65, 55, "money", 14, 6, 0.15, True,bullet_temp),
+    "water jet": WeponsOptriom("Water Jet", 20, 15, "money", 4, 1, 0.10, False,bullet_temp),
+    "solar flare": WeponsOptriom("Solar Flare", 80, 70, "money", 16, 4, 0.15, True,bullet_temp),
+    "necrotic touch": WeponsOptriom("Necrotic Touch", 42, 32, "money", 8, 5, 0.10, False,bullet_temp),
+    "eldritch blast": WeponsOptriom("Eldritch Blast", 55, 45, "money", 7, 1, 0.20, False,bullet_temp),
+    "frost nova": WeponsOptriom("Frost Nova", 45, 38, "money", 13, 6, 0.05, True,bullet_temp),
+    "earth magic": WeponsOptriom("earth magic", 30, 22, "money",12, 1, 0.05, True,bullet_temp),
+    "wind magic": WeponsOptriom("wind magic", 16, 10, "money",6, 1, 0.10, False,bullet_temp),
+    "bone spear": WeponsOptriom("Bone Spear", 38, 30, "money",15, 2, 0.15, False,bullet_temp),
+    "shadow bolt": WeponsOptriom("Shadow Bolt", 25, 18, "money",9, 1, 0.10, False,bullet_temp),
+    "zombie bite": WeponsOptriom("Zombie Bite", 15, 10, "money",5, 3, 0.05, False,bullet_temp),
+    "scythe swing": WeponsOptriom("Scythe Swing", 5, 2, "money",3, 2, 0.15, True,bullet_temp,True),
+    "bare fists": WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False,bullet_temp,True),
+    "plunger": WeponsOptriom("plunger", 199, 150, "rings",15, 3, 0.05, False,bullet_temp),
+    "Broom": WeponsOptriom("Broom", 150, 200, "rings",12, 1, 0.05, False,bullet_temp),
+    "bic lighter": WeponsOptriom("bic lighter", 100, 300, "money",7, 4, 0.10, False,bullet_temp,True),
+    "Axe": WeponsOptriom("Axe", 200, 300, "rings",14, 2, 0.15, False,bullet_temp,True),
+    "curtainrod": WeponsOptriom("curtainrod", 200, 300, "rings",14, 1, 0.05, False,bullet_temp,True),
+    "watermelon": WeponsOptriom("watermelon", 400, 300, "rings",17, 1, 0.02, True,bullet_temp),
+    "Rusty nail": WeponsOptriom("Rusty nail", 100, 400, "rings",12, 5, 0.10, False,bullet_temp),
+    "towel": WeponsOptriom("towel", 200, 500, "rings",7, 1, 0.05, False,bullet_temp),
+    "Floor tile": WeponsOptriom("Floor tile", 550, 689, "rings",4, 2, 0.05, True,bullet_temp),
 }
 screen1 = pygame.display.set_mode((800,400))
 gravity = 0.8
@@ -342,17 +349,14 @@ class Bullets(pygame.sprite.Sprite):
         self.is_crit = is_crit
         self.direction = direction
         self.owner = owner
-        size = 18 if self.aoe else 10
-        self.image = pygame.Surface([size, size])
-        self.image.fill((255, 60, 60) if self.is_crit else (227, 174, 27))
+        self.image = pygame.transform.flip(self.weapon.image, True, False) if direction < 0 else self.weapon.image
         if self.weapon.melee:
             offset_x = 35 if direction > 0 else -35
             spawning_location = (spawning_location[0] + offset_x, spawning_location[1] - 60)
-            
         self.rect = self.image.get_rect(center=spawning_location)
     def update(self):
         if self.weapon.melee:
-            self.rect.move_ip(2, 15)
+            self.rect.move_ip(2*self.owner.facing, 15)
             if self.rect.bottom >= floor_y:
                 self.kill()
         else:
