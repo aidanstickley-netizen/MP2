@@ -104,18 +104,18 @@ while gd.Game_active:
 			if ticking_tool%60==0:
 				s_time_round+=1
 				total_time+=1
-			if s_time_round == 10 * mov.timexm:
+			if s_time_round == 10 * gd.timexm:
 				gd.page = "shop"
-				mov.rogueEvents(mov.player1,mov.player2)
+				mov.rogueEvents(mov.player1, mov.player2)
 				s_time_round=0
-			mov.player1.update(mov.gravity, mov.floor_y)
-			mov.player2.update(mov.gravity, mov.floor_y)
+			mov.player1.update(mov.gravity, gd.floor_y)
+			mov.player2.update(mov.gravity, gd.floor_y)
 			mov.update_bullets()
-		mov.timexm=1
+		gd.timexm = 1
 
 		Screen1.fill((100,0,0))
 
-		pygame.draw.line(Screen1, (200, 200, 200), (0, mov.floor_y), (800, mov.floor_y), 3)
+		pygame.draw.line(Screen1, (200, 200, 200), (0, gd.floor_y), (gd.x_size, gd.floor_y), 3)
 		mov.sprites_list1.draw(Screen1)
 		mov.Bullet_list.draw(Screen1)
 
@@ -126,7 +126,7 @@ while gd.Game_active:
 			Screen1.blit(mov.active_rogue_img, img_rect)
 			mov.rogue_display_timer -= 1
 
-		ui.make_event_display(s_time_round, (gd.x_size / 2) - 67)
+		ui.make_event_display(s_time_round, (gd.x_size / 2) - 67, event= gd.rogue)
 		ui.make_shop_display(total_time, (gd.x_size / 2) - 58, gd.y_size - 30)
 		
 		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money)
@@ -174,14 +174,14 @@ while gd.Game_active:
 			if ticking_tool%60==0:
 				s_time_round+=1
 				total_time+=1
-			if s_time_round == 10 * mov.timexm:
+			if s_time_round == 10 * gd.timexm:
 				gd.page = "shop"
 				mov.rogueEvents(mov.player1,mov.player2)
 				s_time_round=0
 			mov.player1.update(mov.gravity, mov.floor_y)
 			mov.player2.update(mov.gravity, mov.floor_y)
 			mov.update_bullets()
-		mov.timexm=1
+		gd.timexm=1
 
 		Screen1.fill((100,0,0))
 

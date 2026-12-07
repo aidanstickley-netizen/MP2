@@ -5,16 +5,23 @@ current_match = "1v1"
 Game_active = True
 buttons = []
 
+timexm = 1 #time multiplier (1 is default)
+rogue = 1 # the current active rogue event
+
+
 x_strech = 1
 y_strech = 1
 x_size = 800
 y_size = 400
 
+floor_y = y_size - 50
+
 #pygame.display.set_icon
 def calc_strech():
-    global x_strech, x_size, y_strech, y_size
+    global x_strech, x_size, y_strech, y_size, floor_y
     screen_size = pygame.display.get_window_size()
     x_strech = screen_size[0] / 800
     y_strech = screen_size[1] / 400
     x_size = screen_size[0]
     y_size = screen_size[1]
+    floor_y = y_size - 50

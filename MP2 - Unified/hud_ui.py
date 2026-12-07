@@ -37,7 +37,7 @@ def mirror_image(object, check):
 class spriteSheet():
 	def __init__(self, image):
 		self.sheet = image
-	def get_frame(self, frame, width, height, scale, row = 0):
+	def get_frame(self, frame, width, height, scale = 1, row = 0):
 		individual_img = pygame.Surface((width, height), pygame.SRCALPHA).convert_alpha()
 		individual_img.blit(self.sheet, (0, 0), ((frame * width), (row * height), width, height))
 		individual_img = pygame.transform.scale(individual_img, (width * scale, height * scale)).convert_alpha()
@@ -214,7 +214,10 @@ def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_val
 
 def make_event_display(time, xpos = 333, ypos = 9, event = 14):
 	Screen1.blit(ui_3, (xpos, ypos))
-	Screen1.blit(current_event[event -1], (xpos + 42, ypos + 6))
+	try:
+		Screen1.blit(current_event[event -1], (xpos + 42, ypos + 6))
+	except:
+		print(f"error bliting item in hud ui {event -1}")
 	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
 
 def make_shop_display(time, xpos = 342, ypos = 370):
