@@ -16,7 +16,6 @@ y_size = 400
 
 floor_y = y_size - 50
 
-#pygame.display.set_icon
 def calc_strech():
     global x_strech, x_size, y_strech, y_size, floor_y
     screen_size = pygame.display.get_window_size()
