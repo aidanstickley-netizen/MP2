@@ -217,7 +217,7 @@ def make_event_display(time, xpos = 333, ypos = 9, event = 14):
 	try:
 		Screen1.blit(current_event[event -1], (xpos + 42, ypos + 6))
 	except:
-		print(f"error bliting item in hud ui {event -1}")
+		print(f"error bliting item in hud ui {event -1}") #blank event error
 	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
 
 def make_shop_display(time, xpos = 342, ypos = 370):
@@ -235,7 +235,7 @@ def remove_empty_lists(to_be_cut: list, area_to_look_at = 0):
 		for y in range(len(doomed_list)):
 			doomed_list[y] -= 1
 
-def blit_particles(particles):
+def blit_particles(particles = particle):
 	try:
 		for x in range(len(particles)): # blits the particles
 			size = 0

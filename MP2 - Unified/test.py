@@ -17,45 +17,47 @@ rogueFrames = ui.gather_frames(rogueFramesSheet, 428, 240, 0.5, 15)
 
 sheat_bullet_temp= ui.held_equipment[1] # temorary bullet texture
 #bullet_temp= sheat_bullet_temp.get_image(0,160,280,0.05)
-bullet_temp= ui.held_equipment[0]
+bullet_temp= ui.held_equipment[1]
 
 class player(pygame.sprite.Sprite):
     def __init__(self, frames: dict[str, pygame.Surface], name: str, spawning_location):
         super().__init__()
+        self.name: str = name
         self.frames = frames
         self.frame_index: float = 0.0
         self.velocity = pygame.math.Vector2(0, 0)
-        self.moving_left = False
-        self.moving_right = False
         self.knockback = pygame.math.Vector2(0, 0)
         self.state = "idle"
         self.mirror= False
         self.animation=0.15
         self.image = self.frames[self.state][0]
-        self.name: str = name
         self.hp: int = 8
         self.max_hp: int = 8
         self.hearts: int = 12
         self.max_hearts: int = 12
         self.rings: int = 10
         self.money: int = 10
-        self.facing=1
+        self.facing = 1
+        self.moving_left = False
+        self.moving_right = False
         self.rect = self.image.get_rect(center= spawning_location)
         self.inv: list[str]=[]
         self.status_effects: list[dict] = []
-        self.equipped_weapon: str = "RPG"
+        self.equipped_weapon: str = "bat w nails"
         self.last_shot_time: int = 0
         self.on_ground = False
         self.damage_timer = 0
         self.attact_timer = 0
+        self.dash_timer = 0
+
     #makes player follow velocity, directions, etc
     def update(self, gravity, floor_y):
             self.velocity.x = 0
             if self.moving_left:
-                self.velocity.x = -2
+                self.velocity.x = -2 * gd.speed_mult
                 self.facing = -1
             elif self.moving_right:
-                self.velocity.x = 2
+                self.velocity.x = 2 * gd.speed_mult
                 self.facing = 1
             else:
                 self.velocity.x = 0
@@ -80,10 +82,12 @@ class player(pygame.sprite.Sprite):
         self.velocity.y = force_y
         self.on_ground = False
 
-    def lunge(self, direction: int, force_x: float = 12, force_y: float = -6): #not called
-        self.knockback.x = -direction * force_x
-        self.velocity.y = force_y
-        self.on_ground = False
+    def lunge(self, direction: int, force_x: float = 12, force_y: float = -4): #not called
+        if self.dash_timer <= 0:
+            self.knockback.x = direction * force_x * self.facing
+            self.velocity.y = force_y
+            self.on_ground = False
+            self.dash_timer = gd.dash_delay
 
     def take_damage(self, amount: int):
         self.hp -= amount
@@ -115,6 +119,9 @@ class player(pygame.sprite.Sprite):
         else:
             self.state = "idle"
 
+        if self.dash_timer > 0:
+            self.dash_timer -= 1
+
         current_frames = self.frames[self.state]
         self.frame_index = (self.frame_index + self.animation) % len(current_frames)
 
@@ -122,7 +129,8 @@ class player(pygame.sprite.Sprite):
             self.frame_index = 0.0
 
         self.image = ui.mirror_image(current_frames[int(self.frame_index)], self.mirror)
-        
+
+    # fires a bullet
     def fire(self):
         self.attact_timer = 30
         weapon = weapons_database.get(self.equipped_weapon)
@@ -187,7 +195,7 @@ def reset():
     player1.hearts = 12
     player1.rings = 10
     player1.money = 10
-    player1.rect.x = 100
+    player1.rect.x = 100 * gd.x_strech
     player1.rect.y = 200
     player1.velocity = pygame.math.Vector2(0, 0)
     player1.moving_left = False
@@ -196,7 +204,7 @@ def reset():
     player2.hearts = 12
     player2.rings = 10
     player2.money = 10
-    player2.rect.x = 600
+    player2.rect.x = 700 * gd.x_strech
     player2.rect.y = 200
     player2.velocity = pygame.math.Vector2(0, 0)
     player2.moving_left = False
@@ -309,12 +317,12 @@ def rogueEvents(player1,player2):
         player2.money+=20
 
 effects = {
-    1: {"name": "no effect", "damage_per_tick": 0, "duration": 0},
-    2: {"name": "bleed", "damage_per_tick": 1, "duration": 2},
-    3: {"name": "poison", "damage_per_tick": 1, "duration": 3},
-    4: {"name": "burn", "damage_per_tick": 2, "duration": 2},
-    5: {"name": "tetanus", "damage_per_tick": 1, "duration": 5},
-    6: {"name": "stun", "damage_per_tick": 0, "duration": 1},
+    1: {"name": "no effect", "damage_per_tick": 0, "duration": 0}, # v effect id stuff
+    2: {"name": "bleed", "damage_per_tick": 1, "duration": 2}, #0
+    3: {"name": "poison", "damage_per_tick": 1, "duration": 3}, #1
+    4: {"name": "burn", "damage_per_tick": 2, "duration": 2}, #2
+    5: {"name": "tetanus", "damage_per_tick": 1, "duration": 5}, #3
+    6: {"name": "stun", "damage_per_tick": 0, "duration": 1}, #4
 }
 weapons_database = {
     "RPG": WeponsOptriom("RPG", 95, 80, "rings",20, 1, 0.05, True,bullet_temp),
@@ -364,6 +372,7 @@ player2_image = pygame.image.load("graphics/characters/scr_guy_purple.png").conv
 
 p1_sheet = ui.get_player_texture(player1_image)
 p2_sheet = ui.get_player_texture(player2_image)
+
 class Bullets(pygame.sprite.Sprite):
     def __init__(self, spawning_location, direction, owner, weapon: WeponsOptriom, damage: int, is_crit: bool = False):
         super().__init__()
@@ -379,13 +388,14 @@ class Bullets(pygame.sprite.Sprite):
             offset_x = 35 if direction > 0 else -35
             spawning_location = (spawning_location[0] + offset_x, spawning_location[1] - 60)
         self.rect = self.image.get_rect(center=spawning_location)
+
     def update(self):
         if self.weapon.melee:
-            self.rect.move_ip(2*self.owner.facing, 15)
+            self.rect.move_ip(2 * self.owner.facing, 15)
             if self.rect.bottom >= gd.floor_y:
                 self.kill()
         else:
-            self.rect.move_ip(self.direction,0)
+            self.rect.move_ip(self.direction, 0)
             if self.rect.top < 0 or self.rect.left < 0 or self.rect.right > gd.x_size or self.rect.bottom > gd.y_size:
                 self.kill()
 
@@ -405,13 +415,15 @@ def update_bullets():
                     target.kill()
                 break
 
-player1 = player(p1_sheet,"hfud" ,(100, 200)) #idk whats going on here
-player2 = player(p2_sheet,"wer" ,  (300, 200))
+player1 = player(p1_sheet, "hfud",(100, 200)) #idk whats going on here
+player2 = player(p2_sheet, "wer",  (300, 200))
 
 sprites_list1 = pygame.sprite.Group()
 sprites_list1.add(player1)
 sprites_list1.add(player2)
+
 Bullet_list = pygame.sprite.Group()
+
 s_time_round=0
 time=0
 gameactive = False

@@ -90,6 +90,10 @@ while gd.Game_active:
 						mov.player1.fire()
 					if event.key == pygame.K_k and mov.player2.alive():
 						mov.player2.fire()
+					if event.key == pygame.K_e: #temp
+						mov.player1.lunge(1.5)
+					if event.key == pygame.K_o: #temp
+						mov.player2.lunge(1.5)
 			if event.type == pygame.KEYUP:
 				if event.key == pygame.K_a:
 					mov.player1.moving_left = False
@@ -202,7 +206,6 @@ while gd.Game_active:
 		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money)
 		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money)
 		
-
 	if gd.page == "settings":
 		gd.buttons = [ui.button_maker(x_cord= gd.x_size/2 - 90, y_cord= gd.y_size - 100, x_size= 180, y_size= 60, texture= 0, set_page_to= "title"),
 		              ui.button_maker(x_cord= gd.x_size/4, y_cord= gd.y_size/2, x_size= 21, y_size= 21, texture= 8, set_page_to= "_red", button_output_type= "skin_change1"),
