@@ -12,7 +12,7 @@ active_rogue_img = None
 rogue_display_timer = 0
 rogue_y = -100.0
 
-gameactive = True
+gameactive = False
 
 rogueFramesSheet = pygame.image.load("graphics/events orderd.png").convert_alpha()
 rogueFrames = ui.gather_frames(rogueFramesSheet, 428, 240, 0.5, 15)
