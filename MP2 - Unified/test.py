@@ -2,6 +2,7 @@ import pygame
 import random
 import math
 import hud_ui as ui
+from map_test import LevelMap
 import global_data as gd
 pygame.init()
 
@@ -61,20 +62,39 @@ class player(pygame.sprite.Sprite):
                 self.facing = 1
             else:
                 self.velocity.x = 0
-
+             # Horizontal tile collision
+            total_vx = self.velocity.x + self.knockback.x
+            self.rect.x += int(total_vx)
+            for wall in walls:
+                if self.rect.colliderect(wall):
+                    if total_vx > 0:
+                        self.rect.right = wall.left
+                        self.knockback.x = 0
+                    elif total_vx < 0:
+                        self.rect.left = wall.right
+                        self.knockback.x = 0
             self.velocity.y += gravity
-            total_velocity = self.velocity + self.knockback
-            self.rect.move_ip(total_velocity)
-            self.knockback.x *= 0.85
-            if abs(self.knockback.x) < 0.1:
-                self.knockback.x = 0
-            if self.rect.bottom >= floor_y:
-                self.rect.bottom = floor_y
-                self.velocity.y = 0
-                self.knockback.y = 0
-                self.on_ground = True
-            else:
-                self.on_ground = False
+            total_velocity = self.velocity + self.knockbackself.pos_y += total_vy
+            self.rect.y = round(self.pos_y)
+            self.on_ground = False
+            for wall in walls:
+                if self.rect.colliderect(wall):
+                    if total_vy > 0:
+                        self.rect.bottom = wall.top
+                        self.pos_y = float(self.rect.y)
+                        self.velocity.y = 0
+                            self.knockback.y = 0
+                        self.on_ground = True
+                    elif total_vy < 0:
+                        self.rect.top = wall.bottom
+                        self.pos_y = float(self.rect.y)
+                        self.velocity.y = 0
+            if not self.on_ground and self.velocity.y >= 0:
+                feet_sensor = self.rect.move(0, 1)
+                if feet_sensor.collidelist(walls) != -1:
+                    self.on_ground = True
+                    self.velocity.y = 0
+                self.knockback.x *= 0.85
             self.animate()
 
     def apply_knockback(self, direction: int, force_x: float = 12, force_y: float = -6):
@@ -365,8 +385,8 @@ weapons_database = {
     "towel": WeponsOptriom("towel", 200, 500, "rings",7, 1, 0.05, False,bullet_temp),
     "Floor tile": WeponsOptriom("Floor tile", 550, 689, "rings",4, 2, 0.05, True,bullet_temp),
 }
-
 screen1 = pygame.display.set_mode((800,400))
+game_map = LevelMap("graphics/Map1", tile_size=16)
 player1_image = pygame.image.load("graphics/characters/scr_guy_blue.png").convert_alpha()
 player2_image = pygame.image.load("graphics/characters/scr_guy_purple.png").convert_alpha()
 
@@ -389,18 +409,28 @@ class Bullets(pygame.sprite.Sprite):
             spawning_location = (spawning_location[0] + offset_x, spawning_location[1] - 60)
         self.rect = self.image.get_rect(center=spawning_location)
 
-    def update(self):
+    def update(self, game_map: LevelMap):
         if self.weapon.melee:
             self.rect.move_ip(2 * self.owner.facing, 15)
-            if self.rect.bottom >= gd.floor_y:
-                self.kill()
         else:
             self.rect.move_ip(self.direction, 0)
-            if self.rect.top < 0 or self.rect.left < 0 or self.rect.right > gd.x_size or self.rect.bottom > gd.y_size:
+
+        if (
+            self.rect.top < 0
+            or self.rect.left < 0
+            or self.rect.right > game_map.width
+            or self.rect.bottom > game_map.height
+        ):
+            self.kill()
+            return
+
+        for wall in game_map.walls:
+            if self.rect.colliderect(wall):
                 self.kill()
+                return
 
 def update_bullets():
-    Bullet_list.update()
+    Bullet_list.update(game_map)
     for bullet in Bullet_list:
         hit_players = pygame.sprite.spritecollide(bullet, sprites_list1, False)
         for target in hit_players:
@@ -467,21 +497,13 @@ while gameactive:
             if event.button == 3:
                 player2.fire(event.pos)
 
-    screen1.fill((0,0,0))
-    pygame.draw.line(screen1, (200, 200, 200), (0, gd.floor_y), (800, gd.floor_y), 3)
-    player1.update(gravity, gd.floor_y)
-    player2.update(gravity, gd.floor_y)
+    screen1.fill((135, 206, 235)) 
+    game_map.draw(screen1)
+    player1.update(gravity, game_map.walls)
+    player2.update(gravity, game_map.walls)
     update_bullets()
+    game_map.update_camera([player1, player2], 800, 400)
 
-    for bullet in Bullet_list:
-        hit_players = pygame.sprite.spritecollide(bullet, sprites_list1, False)
-        for target in hit_players:
-            if target != bullet.owner:
-                target.hp -= bullet.damage
-                bullet.kill()
-                if target.hp <= 0:
-                    target.kill()
-                break
     if rogue_display_timer > 0 and active_rogue_img is not None:
         img_rect = active_rogue_img.get_rect(center=(400, 80))
         screen1.blit(active_rogue_img, img_rect)
