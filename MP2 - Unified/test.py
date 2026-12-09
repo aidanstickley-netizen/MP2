@@ -12,6 +12,8 @@ active_rogue_img = None
 rogue_display_timer = 0
 rogue_y = -100.0
 
+gameactive = True
+
 rogueFramesSheet = pygame.image.load("graphics/events orderd.png").convert_alpha()
 rogueFrames = ui.gather_frames(rogueFramesSheet, 428, 240, 0.5, 15)
 
@@ -50,9 +52,11 @@ class player(pygame.sprite.Sprite):
         self.damage_timer = 0
         self.attact_timer = 0
         self.dash_timer = 0
+        self.pos_y = float(self.rect.y)
+        self.pos_x = float(self.rect.x)
 
     #makes player follow velocity, directions, etc
-    def update(self, gravity, floor_y):
+    def update(self, gravity, walls):
             self.velocity.x = 0
             if self.moving_left:
                 self.velocity.x = -2 * gd.speed_mult
@@ -63,8 +67,10 @@ class player(pygame.sprite.Sprite):
             else:
                 self.velocity.x = 0
              # Horizontal tile collision
+            
             total_vx = self.velocity.x + self.knockback.x
             self.rect.x += int(total_vx)
+
             for wall in walls:
                 if self.rect.colliderect(wall):
                     if total_vx > 0:
@@ -73,28 +79,32 @@ class player(pygame.sprite.Sprite):
                     elif total_vx < 0:
                         self.rect.left = wall.right
                         self.knockback.x = 0
+
             self.velocity.y += gravity
-            total_velocity = self.velocity + self.knockbackself.pos_y += total_vy
+            total_vy = self.velocity.y + self.knockback.y
+            self.pos_y += total_vy
             self.rect.y = round(self.pos_y)
             self.on_ground = False
+
             for wall in walls:
                 if self.rect.colliderect(wall):
                     if total_vy > 0:
                         self.rect.bottom = wall.top
                         self.pos_y = float(self.rect.y)
                         self.velocity.y = 0
-                            self.knockback.y = 0
                         self.on_ground = True
                     elif total_vy < 0:
                         self.rect.top = wall.bottom
                         self.pos_y = float(self.rect.y)
                         self.velocity.y = 0
+
             if not self.on_ground and self.velocity.y >= 0:
                 feet_sensor = self.rect.move(0, 1)
                 if feet_sensor.collidelist(walls) != -1:
                     self.on_ground = True
                     self.velocity.y = 0
-                self.knockback.x *= 0.85
+                self.knockback.x *= 0.30
+            
             self.animate()
 
     def apply_knockback(self, direction: int, force_x: float = 12, force_y: float = -6):
@@ -102,7 +112,7 @@ class player(pygame.sprite.Sprite):
         self.velocity.y = force_y
         self.on_ground = False
 
-    def lunge(self, direction: int, force_x: float = 12, force_y: float = -4): #not called
+    def lunge(self, direction: int, force_x: float = 12, force_y: float = -4):
         if self.dash_timer <= 0:
             self.knockback.x = direction * force_x * self.facing
             self.velocity.y = force_y
@@ -174,6 +184,7 @@ class WeponsOptriom:
         self.aoe= aoe
         self.image=image
         self.melee=short
+
     def create_bullet(self, spawning_location, direction, owner):
         is_crit = random.random() < self.crit_chance
         final_damage = int(self.damage * 1.5) if is_crit else self.damage
@@ -456,46 +467,45 @@ Bullet_list = pygame.sprite.Group()
 
 s_time_round=0
 time=0
-gameactive = False
 
 clock = pygame.time.Clock()
 while gameactive:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameactive = False
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_w and player1.on_ground:
-                player1.velocity.y = -15
-                player1.on_ground = False
-            if event.key == pygame.K_a:
-                player1.velocity.x -= 2
-                player1.facing = -1
-            if event.key == pygame.K_d:
-                player1.velocity.x += 2
-                player1.facing = 1
-            if event.key == pygame.K_UP and player2.on_ground:
-                player2.velocity. y = -15
-                player2.on_ground = False
-            if event.key == pygame.K_LEFT:
-                player2.velocity.x -=2
-                player2.facing = -1
-            if event.key == pygame.K_RIGHT:
-                player2.velocity.x += 2
-                player2.facing = 1
-        if event.type == pygame.KEYUP:
-            if event.key == pygame.K_a:
-                player1.velocity.x += 2
-            if event.key == pygame.K_d:
-                player1.velocity.x -= 2
-            if event.key == pygame.K_LEFT:
-                player2.velocity.x += 2
-            if event.key == pygame.K_RIGHT:
-                player2.velocity.x -= 2
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1:
-                player1.fire(event.pos)
-            if event.button == 3:
-                player2.fire(event.pos)
+        if rogue_display_timer == 0:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_w and player1.on_ground:
+                    player1.velocity.y = -15
+                    player1.on_ground = False
+                if event.key == pygame.K_a:
+                    player1.moving_left = True
+                if event.key == pygame.K_d:
+                    player1.moving_right = True
+                if event.key == pygame.K_i and player2.on_ground:
+                    player2.velocity.y = -15
+                    player2.on_ground = False
+                if event.key == pygame.K_j:
+                    player2.moving_left = True
+                if event.key == pygame.K_l:
+                    player2.moving_right = True
+                if event.key == pygame.K_s and player1.alive():
+                    player1.fire()
+                if event.key == pygame.K_k and player2.alive():
+                    player2.fire()
+                if event.key == pygame.K_e: #temp
+                    player1.lunge(1.5)
+                if event.key == pygame.K_o: #temp
+                    player2.lunge(1.5)
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_a:
+                    player1.moving_left = False
+                if event.key == pygame.K_d:
+                    player1.moving_right = False
+                if event.key == pygame.K_j:
+                    player2.moving_left = False
+                if event.key == pygame.K_l:
+                    player2.moving_right = False
 
     screen1.fill((135, 206, 235)) 
     game_map.draw(screen1)

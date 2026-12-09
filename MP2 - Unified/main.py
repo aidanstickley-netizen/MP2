@@ -164,6 +164,10 @@ while gd.Game_active:
 						mov.player1.fire()
 					if event.key == pygame.K_k and mov.player2.alive():
 						mov.player2.fire()
+					if event.key == pygame.K_e: #temp
+						mov.player1.lunge(1.5)
+					if event.key == pygame.K_o: #temp
+						mov.player2.lunge(1.5)
 			if event.type == pygame.KEYUP:
 				if event.key == pygame.K_a:
 					mov.player1.moving_left = False

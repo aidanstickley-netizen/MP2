@@ -15,7 +15,7 @@ x_size = 800
 y_size = 400
 
 speed_mult = 1.5
-dash_delay = 35
+dash_delay = 45
 
 floor_y = y_size - 50
 
