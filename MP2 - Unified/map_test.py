@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import pygame
-import global_data as gd
+
 pygame.init()
 
 
@@ -16,8 +16,8 @@ class LevelMap:
             self.data = json.load(f)
 
         # Get level dimensions from data.json
-        self.width = self.data["width"]+gd.x_size-600
-        self.height = self.data["height"]+gd.y_size/2
+        self.width = self.data["width"]
+        self.height = self.data["height"]
 
         # Create a blank transparent surface and draw ONLY colored tile layers
         self.image = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
@@ -32,20 +32,20 @@ class LevelMap:
             layer_path = level_dir / layer_filename
             if layer_path.exists():
                 layer_img = pygame.image.load(str(layer_path)).convert_alpha()
-                self.image.blit(layer_img, (gd.x_size-600, gd.y_size/2))
+                self.image.blit(layer_img, (0, 0))
 
         # Extract Player Spawns from LDtk entities
         entities = self.data.get("entities", {})
         player_spawns = entities.get("Player", [])
         self.p1_spawn = (
-            (player_spawns[0+gd.x_size-600]["x"], player_spawns[0]["y"])
+            (player_spawns[0]["x"], player_spawns[0]["y"])
             if len(player_spawns) > 0
-            else (100+gd.x_size-600, 100)
+            else (100, 100)
         )
         self.p2_spawn = (
-            (player_spawns[1+gd.x_size-600]["x"], player_spawns[1]["y"])
+            (player_spawns[1]["x"], player_spawns[1]["y"])
             if len(player_spawns) > 1
-            else (300+gd.x_size-600, 100)
+            else (300, 100)
         )
 
         # Load CSV IntGrid Collisions
@@ -58,8 +58,8 @@ class LevelMap:
                         if val == "1":  # '1' = solid wall
                             self.walls.append(
                                 pygame.Rect(
-                                    col_idx * tile_size+gd.x_size-600,
-                                    row_idx * tile_size+gd.y_size/2,
+                                    col_idx * tile_size,
+                                    row_idx * tile_size,
                                     tile_size,
                                     tile_size,
                                 )
@@ -68,7 +68,7 @@ class LevelMap:
         self.cam_x = 0
         self.cam_y = 0
 
-    def update_camera(self, targets: list, screen_w: int , screen_h: int):
+    def update_camera(self, targets: list, screen_w: int, screen_h: int):
         alive = [t for t in targets if t.alive()]
         if alive:
             focus_x = sum(t.rect.centerx for t in alive) // len(alive)

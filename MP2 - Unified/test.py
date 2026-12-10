@@ -32,7 +32,7 @@ class player(pygame.sprite.Sprite):
         self.knockback = pygame.math.Vector2(0, 0)
         self.state = "idle"
         self.mirror= False
-        self.animation=0.15
+        self.animation= 0.15
         self.image = self.frames[self.state][0]
         self.hp: int = 8
         self.max_hp: int = 8
@@ -85,6 +85,7 @@ class player(pygame.sprite.Sprite):
             self.pos_y += total_vy
             self.rect.y = round(self.pos_y)
             self.on_ground = False
+            self.pos_x = float(self.rect.x)
 
             for wall in walls:
                 if self.rect.colliderect(wall):
@@ -227,16 +228,17 @@ def reset():
     player1.rings = 10
     player1.money = 10
     player1.rect.x = 100 * gd.x_strech
-    player1.rect.y = 200
+    player1.rect.y = 100
     player1.velocity = pygame.math.Vector2(0, 0)
     player1.moving_left = False
     player1.moving_right = False
+    
     player2.hp = 8
     player2.hearts = 12
     player2.rings = 10
     player2.money = 10
     player2.rect.x = 700 * gd.x_strech
-    player2.rect.y = 200
+    player2.rect.y = 100
     player2.velocity = pygame.math.Vector2(0, 0)
     player2.moving_left = False
     player2.moving_right = False
@@ -456,8 +458,8 @@ def update_bullets():
                     target.kill()
                 break
 
-player1 = player(p1_sheet, "hfud",(100, 200)) #idk whats going on here
-player2 = player(p2_sheet, "wer",  (300, 200))
+player1 = player(p1_sheet, "hfud",(100, 100)) #idk whats going on here
+player2 = player(p2_sheet, "wer",  (300, 100))
 
 sprites_list1 = pygame.sprite.Group()
 sprites_list1.add(player1)
