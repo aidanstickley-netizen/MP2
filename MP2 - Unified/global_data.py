@@ -4,6 +4,7 @@ page = "title"
 current_match = "1v1"
 Game_active = True
 buttons = []
+daShopButton = []
 
 timexm = 1 #time multiplier (1 is default)
 rogue = 1 # the current active rogue event

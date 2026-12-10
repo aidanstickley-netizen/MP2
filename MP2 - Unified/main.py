@@ -112,14 +112,13 @@ while gd.Game_active:
 				gd.page = "shop"
 				mov.rogueEvents(mov.player1, mov.player2)
 				s_time_round=0
-			mov.player1.update(mov.gravity, gd.floor_y)
-			mov.player2.update(mov.gravity, gd.floor_y)
+			mov.player1.update(mov.gravity, mov.game_map.walls)
+			mov.player2.update(mov.gravity, mov.game_map.walls)
 			mov.update_bullets()
 		gd.timexm = 1
 
 		Screen1.fill((100,0,0))
-
-		pygame.draw.line(Screen1, (200, 200, 200), (0, gd.floor_y), (gd.x_size, gd.floor_y), 3)
+		mov.game_map.draw(Screen1)
 		mov.sprites_list1.draw(Screen1)
 		mov.Bullet_list.draw(Screen1)
 
@@ -142,73 +141,7 @@ while gd.Game_active:
 		      ui.button_maker(200, 100, set_page_to= "shop", button_output_type = "call_function"), #temporary
 				  ui.button_maker(100, 100, set_page_to= "shop") ] # temporary
 
-		for event in pygame.event.get():
-			general_events(event)
-			if mov.rogue_display_timer == 0:
-				if event.type == pygame.KEYDOWN:
-					if event.key == pygame.K_w and mov.player1.on_ground:
-						mov.player1.velocity.y = -15
-						mov.player1.on_ground = False
-					if event.key == pygame.K_a:
-						mov.player1.moving_left = True
-					if event.key == pygame.K_d:
-						mov.player1.moving_right = True
-					if event.key == pygame.K_i and mov.player2.on_ground:
-						mov.player2.velocity.y = -15
-						mov.player2.on_ground = False
-					if event.key == pygame.K_j:
-						mov.player2.moving_left = True
-					if event.key == pygame.K_l:
-						mov.player2.moving_right = True
-					if event.key == pygame.K_s and mov.player1.alive():
-						mov.player1.fire()
-					if event.key == pygame.K_k and mov.player2.alive():
-						mov.player2.fire()
-					if event.key == pygame.K_e: #temp
-						mov.player1.lunge(1.5)
-					if event.key == pygame.K_o: #temp
-						mov.player2.lunge(1.5)
-			if event.type == pygame.KEYUP:
-				if event.key == pygame.K_a:
-					mov.player1.moving_left = False
-				if event.key == pygame.K_d:
-					mov.player1.moving_right = False
-				if event.key == pygame.K_j:
-					mov.player2.moving_left = False
-				if event.key == pygame.K_l:
-					mov.player2.moving_right = False
-							
-		if mov.rogue_display_timer == 0:
-			if ticking_tool%60==0:
-				s_time_round+=1
-				total_time+=1
-			if s_time_round == 10 * gd.timexm:
-				gd.page = "shop"
-				mov.rogueEvents(mov.player1,mov.player2)
-				s_time_round=0
-			mov.player1.update(mov.gravity, mov.floor_y)
-			mov.player2.update(mov.gravity, mov.floor_y)
-			mov.update_bullets()
-		gd.timexm=1
-
-		Screen1.fill((100,0,0))
-
-		pygame.draw.line(Screen1, (200, 200, 200), (0, mov.floor_y), (800, mov.floor_y), 3)
-		mov.sprites_list1.draw(Screen1)
-		mov.Bullet_list.draw(Screen1)
-
-		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
-			if mov.rogue_y < 180:
-				mov.rogue_y += 1.8
-			img_rect = mov.active_rogue_img.get_rect(center=(gd.x_size / 2, int(mov.rogue_y)))
-			Screen1.blit(mov.active_rogue_img, img_rect)
-			mov.rogue_display_timer -= 1
-
-		ui.make_event_display(s_time_round, (gd.x_size / 2) - 67)
-		ui.make_shop_display(total_time, (gd.x_size / 2) - 58, gd.y_size - 30)
 		
-		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money)
-		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money)
 		
 	if gd.page == "settings":
 		gd.buttons = [ui.button_maker(x_cord= gd.x_size/2 - 90, y_cord= gd.y_size - 100, x_size= 180, y_size= 60, texture= 0, set_page_to= "title"),
@@ -231,6 +164,7 @@ while gd.Game_active:
 		              ui.button_maker(x_cord= gd.x_size/4 * 3 - 54, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 14, set_page_to= "_cyan", button_output_type= "skin_change2"),
 		              ui.button_maker(x_cord= gd.x_size/4 * 3 - 27, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 15, set_page_to= "_pink", button_output_type= "skin_change2"),
 		              ui.button_maker(x_cord= gd.x_size/4 * 3, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 16, set_page_to= "_grey", button_output_type= "skin_change2")]
+		
 		for event in pygame.event.get():
 			general_events(event)
 		
@@ -240,10 +174,10 @@ while gd.Game_active:
 		Screen1.blit(mov.player2.frames["walk"][animation_tick%5], (gd.x_size/4 * 3 - 27, 100))
 
 	if gd.page == "pause":
-		mov.player1.moving_left=False
-		mov.player2.moving_left=False
-		mov.player1.moving_right=False
-		mov.player2.moving_right=False
+		mov.player1.moving_left= False
+		mov.player2.moving_left= False
+		mov.player1.moving_right= False
+		mov.player2.moving_right= False
 		gd.buttons = [ui.button_maker(x_cord= 100, y_cord= 100, x_size= gd.x_size - 200, y_size= gd.y_size - 200, texture= 3, button_output_type= ""), 
 			  ui.button_maker(x_cord= gd.x_size/2 - 220, y_cord= gd.y_size/2, x_size= 180, y_size= 60, texture= 0, set_page_to= "battle"+ gd.current_match),
 		      ui.button_maker(x_cord= gd.x_size/2 + 40, y_cord= gd.y_size/2, x_size= 180, y_size= 60, texture= 1, set_page_to= "title")]
@@ -253,7 +187,7 @@ while gd.Game_active:
 				gd.Game_active = False
 
 	if gd.page == "shop":
-		shop.shop_main()
+		shop.shop_main(Screen1)
 
 	for x in range(len(gd.buttons)):
 		ui.flet_button(gd.buttons[x].x_cord, gd.buttons[x].y_cord, gd.buttons[x].x_size, gd.buttons[x].y_size, gd.buttons[x].texture_no)
