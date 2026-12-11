@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import pygame
-
+import global_data as gd
 pygame.init()
 
 
@@ -40,14 +40,13 @@ class LevelMap:
         self.p1_spawn = (
             (player_spawns[0]["x"], player_spawns[0]["y"])
             if len(player_spawns) > 0
-            else (100, 100)
+            else (150, 100)
         )
         self.p2_spawn = (
             (player_spawns[1]["x"], player_spawns[1]["y"])
             if len(player_spawns) > 1
-            else (300, 100)
+            else (650, 100)
         )
-
         # Load CSV IntGrid Collisions
         self.walls = []
         csv_files = list(level_dir.glob("*.csv"))
@@ -69,19 +68,19 @@ class LevelMap:
         self.cam_y = 0
 
     def update_camera(self, targets: list, screen_w: int, screen_h: int):
-        alive = [t for t in targets if t.alive()]
-        if alive:
-            focus_x = sum(t.rect.centerx for t in alive) // len(alive)
-            focus_y = sum(t.rect.centery for t in alive) // len(alive)
+        if screen_w >= self.width:
+            self.cam_x = -(screen_w - self.width) // 2
         else:
-            focus_x, focus_y = screen_w // 2, screen_h // 2
+            alive = [t for t in targets if t.alive()]
+            focus_x = sum(t.rect.centerx for t in alive) // len(alive) if alive else self.width // 2
+            self.cam_x = max(0, min(focus_x - screen_w // 2, self.width - screen_w))
 
-        self.cam_x = max(
-            0, min(focus_x - screen_w // 2, max(0, self.width - screen_w))
-        )
-        self.cam_y = max(
-            0, min(focus_y - screen_h // 2, max(0, self.height - screen_h))
-        )
+        if screen_h >= self.height:
+            self.cam_y = -(screen_h - self.height) // 2
+        else:
+            alive = [t for t in targets if t.alive()]
+            focus_y = sum(t.rect.centery for t in alive) // len(alive) if alive else self.height // 2
+            self.cam_y = max(0, min(focus_y - screen_h // 2, self.height - screen_h))
 
     def draw(self, surface: pygame.Surface):
         surface.blit(self.image, (-self.cam_x, -self.cam_y))

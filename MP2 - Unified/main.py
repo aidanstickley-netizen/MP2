@@ -11,7 +11,7 @@ total_time=0
 s_time_round=0
 
 pygame.init()
-Screen1 = pygame.display.set_mode((800, 400), pygame.RESIZABLE)
+Screen1 = pygame.display.set_mode((800, 400), pygame.RESIZABLE, pygame.SCALED)
 color = (100, 100, 255)
 Screen1.fill(color)
 color2 = (100, 200, 255)
@@ -30,6 +30,7 @@ def general_events(event):
 	if event.type == pygame.KEYDOWN:
 		if event.key == pygame.K_F11:
 			pygame.display.toggle_fullscreen()
+			gd.calc_strech()
 	if event.type == pygame.MOUSEBUTTONDOWN:
 		if event.button == 1:
 			for x in range(len(gd.buttons)):
@@ -132,14 +133,15 @@ while gd.Game_active:
 		gd.timexm = 1
 
 		Screen1.fill((100,0,0))
+		mov.game_map.update_camera([mov.player1, mov.player2], gd.x_size, gd.y_size)
 		mov.game_map.draw(Screen1)
-		mov.sprites_list1.draw(Screen1)
-		mov.Bullet_list.draw(Screen1)
-
+		mov.game_map.draw_group(Screen1, mov.sprites_list1)
+		mov.game_map.draw_group(Screen1, mov.Bullet_list)
+		
 		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
-			if mov.rogue_y < 180:
+			if mov.rogue_y < gd.y_size * 0.45:
 				mov.rogue_y += 1.8
-			img_rect = mov.active_rogue_img.get_rect(center=(400, int(mov.rogue_y)))
+				img_rect = mov.active_rogue_img.get_rect(center=(gd.x_size / 2, int(mov.rogue_y)))
 			Screen1.blit(mov.active_rogue_img, img_rect)
 			mov.rogue_display_timer -= 1
 
@@ -200,14 +202,15 @@ while gd.Game_active:
 		gd.timexm = 1
 
 		Screen1.fill((100,0,0))
+		mov.game_map.update_camera([mov.player1, mov.player2], gd.x_size, gd.y_size)
 		mov.game_map.draw(Screen1)
-		mov.sprites_list1.draw(Screen1)
-		mov.Bullet_list.draw(Screen1)
+		mov.game_map.draw_group(Screen1, mov.sprites_list1)
+		mov.game_map.draw_group(Screen1, mov.Bullet_list)
 
 		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
-			if mov.rogue_y < 180:
+			if mov.rogue_y < gd.y_size * 0.45:
 				mov.rogue_y += 1.8
-			img_rect = mov.active_rogue_img.get_rect(center=(400, int(mov.rogue_y)))
+			img_rect = mov.active_rogue_img.get_rect(center=(gd.x_size / 2, int(mov.rogue_y)))
 			Screen1.blit(mov.active_rogue_img, img_rect)
 			mov.rogue_display_timer -= 1
 
@@ -246,6 +249,7 @@ while gd.Game_active:
 
 		Screen1.blit(mov.player1.frames["walk"][animation_tick%5], (gd.x_size/4 + 27, 100))
 		Screen1.blit(mov.player2.frames["walk"][animation_tick%5], (gd.x_size/4 * 3 - 27, 100))
+		mov.game_map.update_camera([mov.player1, mov.player2], gd.x_size, gd.y_size)
 
 	if gd.page == "pause":
 		mov.player1.moving_left= False

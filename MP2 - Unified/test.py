@@ -43,7 +43,7 @@ class player(pygame.sprite.Sprite):
         self.facing = 1
         self.moving_left = False
         self.moving_right = False
-        self.rect = self.image.get_rect(center= spawning_location)
+        self.rect = self.image.get_rect(midbottom= spawning_location)
         self.inv: list[str]=[]
         self.status_effects: list[dict] = []
         self.equipped_weapon: str = "bat w nails"
@@ -104,7 +104,7 @@ class player(pygame.sprite.Sprite):
                 if feet_sensor.collidelist(walls) != -1:
                     self.on_ground = True
                     self.velocity.y = 0
-                self.knockback.x *= 0.30
+            self.knockback.x *= 0.30
             
             self.animate()
 
@@ -232,7 +232,8 @@ def reset():
     player1.velocity = pygame.math.Vector2(0, 0)
     player1.moving_left = False
     player1.moving_right = False
-    
+    player1.pos_x = float(player1.rect.x)
+    player1.pos_y = float(player1.rect.y)
     player2.hp = 8
     player2.hearts = 12
     player2.rings = 10
@@ -242,11 +243,14 @@ def reset():
     player2.velocity = pygame.math.Vector2(0, 0)
     player2.moving_left = False
     player2.moving_right = False
+    player2.pos_x = float(player1.rect.x)
+    player2.pos_y = float(player1.rect.y)
     Bullet_list.empty()
     if not player1.alive():
         sprites_list1.add(player1)
     if not player2.alive():
         sprites_list1.add(player2)
+    sprites_list1 = pygame.sprite.Group(player1, player2)
 
 # triggers rogue events
 def rogueEvents(player1,player2):
@@ -461,7 +465,7 @@ def update_bullets():
 player1 = player(p1_sheet, "hfud",(100, 100)) #idk whats going on here
 player2 = player(p2_sheet, "wer",  (300, 100))
 
-sprites_list1 = pygame.sprite.Group()
+sprites_list1 = pygame.sprite.Group(player1,player2)
 sprites_list1.add(player1)
 sprites_list1.add(player2)
 
