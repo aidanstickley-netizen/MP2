@@ -1,4 +1,5 @@
 import test as mov
+import global_data as gd
 import random
 import pygame
 #114 pixels for the dash
@@ -24,11 +25,12 @@ def fire_bullet():
 	mov.player2.fire()
 
 def trigger_lunge():
-	mov.player2.lunge(1.5)
+	mov.player2.lunge(gd.lunge_str)
 
 def trigger_jump():
-	mov.player2.velocity.y = -15
-	mov.player2.on_ground = False
+	if mov.player2.on_ground:
+		mov.player2.velocity.y = -15
+		mov.player2.on_ground = False
 
 def change_held_item(slot: int = 1):
 	if slot == 1:
@@ -66,5 +68,6 @@ def check_for_jump():
 def move_bot():
 	walk_towards_player()
 	check_for_jump()
-    
-	fire_bullet()
+
+	if gd.bot_tick % 5 == 0:
+		fire_bullet()

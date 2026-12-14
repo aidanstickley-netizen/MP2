@@ -29,7 +29,7 @@ def wobble(original_value = 0, active = True, return_bol = False, spread = 3):
 		else:
 			return original_value
 
-def mirror_image(object, check):
+def mirror_image(object, check = True):
 	if check:
 		object = pygame.transform.flip(object, -1, 0)
 	return object
@@ -110,11 +110,11 @@ number = [gather_frames(numbers_black, 3, 7, 3, 11),
           gather_frames(numbers_white, 3, 7, 3, 11)]
 	
 held_equipment = gather_frames(equipment, 13, 13, 3, 75)
-held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_22.png"), 13, 13, 3, 22) # temp
+held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_22+.png"), 13, 13, 3, 50) # temp
 
 particle_textures = [gather_frames(particles_spritsheet, 9, 9, 3, 5), gather_frames(particles_spritsheet, 9, 9, 3, 5, 1)]
 
-player = {
+player = { # prob unused
 	"walk": gather_frames(character, 13, 21, 4, 5),
 	"idle": gather_frames(character, 13, 21, 4, 5, 1),
 	"attack": gather_frames(character, 13, 21, 4, 5, 3),
@@ -170,7 +170,7 @@ def display_wallet(xcord, ycord, scr_count = 0, money_count = 0, money_display_m
 	display_num(scr_count, xcord, ycord)
 	display_num(money_count, xcord, ycord + 27)
 
-def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_value = 30, equip_slot_1 = 0, equip_slot_2 = 4, equip_slot_3 = 10):
+def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_value = 30, inventory = [0,0,0], used_item = 0):
 	bar_add_x = x_cord + 12
 	number_x_offset = x_cord + 42
 	mirror_buff = [0, 30, 60]
@@ -208,9 +208,10 @@ def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_val
 	for x in range(3):
 		Screen1.blit(mirror_image(Frames_heart[hearts[x]], mirror), ((bar_add_x + mirror_buff[x]), y_cord + 78))
 
-	Screen1.blit(mirror_image(held_equipment[equip_slot_1], mirror), ((x_cord + held_equipment_mirror[0]), y_cord + 6))
-	Screen1.blit(mirror_image(held_equipment[equip_slot_2], mirror), ((x_cord + held_equipment_mirror[1]), y_cord + 6))
-	Screen1.blit(mirror_image(held_equipment[equip_slot_3], mirror), ((x_cord + held_equipment_mirror[2]), y_cord + 6))
+	Screen1.blit(pygame.transform.scale(indiviual_button[0], (20 * 3, 20 * 3)), ((x_cord + held_equipment_mirror[used_item]) - 12, y_cord - 6))
+	for x in range(3):
+		Screen1.blit(mirror_image(held_equipment[inventory[x]], mirror), ((x_cord + held_equipment_mirror[x]), y_cord + 6))
+	
 
 def make_event_display(time, xpos = 333, ypos = 9, event = 14):
 	Screen1.blit(ui_3, (xpos, ypos))

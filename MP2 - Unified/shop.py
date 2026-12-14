@@ -3,12 +3,19 @@ import test as mov
 import random
 import global_data as gd
 
+#things needed:
+# place to display equipment info
+# list of items a player can buy (for the bot)
+# second player functionality
+# slot selection
+# make the shop buttons move when the screen is resized
+#btw i did cut some stuff from here, it should still work, right?
 
 class shop_button:
-	def __init__(self, x: int, y: int, width: int, height: int, weapon_name: str, weapon_obj):
+	def __init__(self, x: int, y: int, width: int, height: int, weapon_obj):
 		self.rect = pygame.Rect(x,y,width,height)
-		self.wName= weapon_name
 		self.weapon= weapon_obj
+		self.wName= self.weapon.name
 		self.purchased = False
 		self.font = pygame.font.SysFont("arial", 16)
 
@@ -52,24 +59,33 @@ class shop_button:
 			target_player.money -= self.weapon.cost
 		target_player.equipped_weapon = self.wName
 		if self.wName not in target_player.inv:
-			target_player.inv.append(self.wName)
+			target_player.inv[2] = self.weapon.num_id # the 2 in the inv is the slot the purchased item is assigned to
 		self.purchased = True
 		return True
 
-def generate_shop(count=10):
+def generate_shop(count = 10):
 	gd.daShopButton.clear()
-	availible=list(mov.weapons_database.keys())
+	availible = mov.weapons_database
 	chouse = [random.randint(0, len(availible) - 1) for x in range(count)]
-	for x,xid in enumerate(chouse):
-		key = availible[xid]
+	for x, xid in enumerate(chouse):
+		key = availible[xid] # weapon object
 		col = x % 5
 		row = x // 5
 		x_pos = 35 + (col * 150)
 		y_pos = 70 + (row * 105)
-		btn = shop_button(x_pos, y_pos, 140, 90, key, mov.weapons_database[key])
+		btn = shop_button(x_pos, y_pos, 140, 90, key)
 		gd.daShopButton.append(btn)
 
+def window_resize_buttons():
+	print(gd.daShopButton[0].x_pos) #temp
+	gd.daShopButton[0].x_pos = gd.x_size/2 - 365
+	print(gd.daShopButton[0].x_pos)#temp
+	#for x in gd.daShopButton:
+	#	print("hello@")
+
 def general_events(event):
+	if event.type == pygame.WINDOWRESIZED or random.randint(1, 120) == 1:
+		gd.calc_strech()
 	if event.type == pygame.QUIT:
 		gd.Game_active = False
 	if event.type == pygame.KEYDOWN:
@@ -91,7 +107,13 @@ def general_events(event):
 def shop_main(surface: pygame.Surface):
     if not gd.daShopButton:
         generate_shop(10)
-    gd.buttons = [mov.ui.button_maker(x_cord=100,y_cord=300,x_size=120,y_size=60,texture=0,set_page_to="battle" + str(gd.current_match))]
+    gd.buttons = [mov.ui.button_maker(x_cord=100,
+                                      y_cord=300,
+									  x_size=120,
+									  y_size=60,
+									  texture=0,
+									  set_page_to="battle" + str(gd.current_match))]
+
     for event in pygame.event.get():
         general_events(event)
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:

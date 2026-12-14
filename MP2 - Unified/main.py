@@ -7,8 +7,8 @@ import shop
 import bot_brain as bot
 # frame rate is 60/s
 # animation frame rate is 12/s
-total_time=0
-s_time_round=0
+total_time = 0
+s_time_round = 0
 
 pygame.init()
 Screen1 = pygame.display.set_mode((800, 400), pygame.RESIZABLE, pygame.SCALED)
@@ -92,22 +92,23 @@ while gd.Game_active:
 					if event.key == pygame.K_k and mov.player2.alive():
 						mov.player2.fire()
 					if event.key == pygame.K_e: #temp
-						mov.player1.lunge(1.5)
+						mov.player1.lunge(gd.lunge_str)
 					if event.key == pygame.K_o: #temp
-						mov.player2.lunge(1.5)
+						mov.player2.lunge(gd.lunge_str)
 
 					if event.key == pygame.K_1:
-						print('player 1 slot set to 1')
+						mov.player1.active_slot = 0
 					if event.key == pygame.K_2:
-						print('player 1 slot set to 2')
+						mov.player1.active_slot = 1
 					if event.key == pygame.K_3:
-						print('player 1 slot set to 3')
+						mov.player1.active_slot = 2
+
 					if event.key == pygame.K_8:
-						print('player 1 slot set to 1')
+						mov.player2.active_slot = 0
 					if event.key == pygame.K_9:
-						print('player 1 slot set to 2')
+						mov.player2.active_slot = 1
 					if event.key == pygame.K_0:
-						print('player 1 slot set to 3')
+						mov.player2.active_slot = 2
 
 			if event.type == pygame.KEYUP:
 				if event.key == pygame.K_a:
@@ -148,8 +149,8 @@ while gd.Game_active:
 		ui.make_event_display(s_time_round, (gd.x_size / 2) - 67, event= gd.rogue)
 		ui.make_shop_display(total_time, (gd.x_size / 2) - 58, gd.y_size - 30)
 		
-		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money)
-		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money)
+		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money, mov.player1.inv, mov.player1.active_slot)
+		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money, mov.player2.inv, mov.player2.active_slot)
 		
 	if gd.page == "battlevbot":
 		gd.current_match = "vbot"
@@ -171,21 +172,23 @@ while gd.Game_active:
 					if event.key == pygame.K_s and mov.player1.alive():
 						mov.player1.fire()
 					if event.key == pygame.K_e:
-						mov.player1.lunge(1.5)
+						mov.player1.lunge(gd.lunge_str)
 
 					if event.key == pygame.K_1:
-						print('player 1 slot set to 1')
+						mov.player1.active_slot = 0
 					if event.key == pygame.K_2:
-						print('player 1 slot set to 2')
+						mov.player1.active_slot = 1
 					if event.key == pygame.K_3:
-						print('player 1 slot set to 2')
+						mov.player1.active_slot = 2
 
 			if event.type == pygame.KEYUP:
 				if event.key == pygame.K_a:
 					mov.player1.moving_left = False
 				if event.key == pygame.K_d:
 					mov.player1.moving_right = False
+
 		if ticking_tool % 12 == 0:
+			gd.bot_tick += 1
 			bot.move_bot()
 							
 		if mov.rogue_display_timer == 0:
@@ -217,9 +220,9 @@ while gd.Game_active:
 		ui.make_event_display(s_time_round, (gd.x_size / 2) - 67, event= gd.rogue)
 		ui.make_shop_display(total_time, (gd.x_size / 2) - 58, gd.y_size - 30)
 		
-		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money)
-		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money)
-
+		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money, mov.player1.inv, mov.player1.active_slot)
+		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money, mov.player2.inv, mov.player2.active_slot)
+				
 	if gd.page == "settings":
 		gd.buttons = [ui.button_maker(x_cord= gd.x_size/2 - 90, y_cord= gd.y_size - 100, x_size= 180, y_size= 60, texture= 0, set_page_to= "title"),
 		              ui.button_maker(x_cord= gd.x_size/4, y_cord= gd.y_size/2, x_size= 21, y_size= 21, texture= 8, set_page_to= "_red", button_output_type= "skin_change1"),
