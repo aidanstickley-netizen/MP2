@@ -111,8 +111,7 @@ class player(pygame.sprite.Sprite):
                 if feet_sensor.collidelist(walls) != -1:
                     self.on_ground = True
                     self.velocity.y = 0
-            self.knockback.x *= 0.30
-            
+            self.knockback.x*=0.9
             self.animate()
 
     def apply_knockback(self, direction: int, force_x: float = 12, force_y: float = -6):
@@ -120,7 +119,7 @@ class player(pygame.sprite.Sprite):
         self.velocity.y = force_y
         self.on_ground = False
 
-    def lunge(self, direction: int, force_x: float = 12, force_y: float = -4):
+    def lunge(self, direction: int, force_x: float = 6, force_y: float = -6):
         if self.dash_timer <= 0:
             self.knockback.x = direction * force_x * self.facing
             self.velocity.y = force_y
@@ -232,14 +231,17 @@ def resetrougeframe():
 
 #resets the event, (respawns players, player postion)
 def reset():
+    global sprites_list1
+    resetrougeframe()
     gd.timexm = 1
     player1.hp = 8
     player1.hearts = 12
     player1.rings = 10
     player1.money = 10
-    player1.rect.x = 100 * gd.x_strech
+    player1.rect.x = 100
     player1.rect.y = 100
     player1.velocity = pygame.math.Vector2(0, 0)
+    player1.knockback = pygame.math.Vector2(0, 0)
     player1.moving_left = False
     player1.moving_right = False
     player1.pos_x = float(player1.rect.x)
@@ -248,9 +250,10 @@ def reset():
     player2.hearts = 12
     player2.rings = 10
     player2.money = 10
-    player2.rect.x = 700 * gd.x_strech
+    player2.rect.x = 700
     player2.rect.y = 100
     player2.velocity = pygame.math.Vector2(0, 0)
+    player2.knockback = pygame.math.Vector2(0, 0)
     player2.moving_left = False
     player2.moving_right = False
     player2.pos_x = float(player1.rect.x)
