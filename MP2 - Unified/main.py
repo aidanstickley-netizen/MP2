@@ -22,6 +22,9 @@ pygame.display.set_caption("Shower Curtain Ring Wars 2: The Final PVP Battle, Th
 animation_tick = 0
 ticking_tool = 0
 
+mouse_down = False
+mouse_position = [0]
+
 def general_events(event):
 	if event.type == pygame.WINDOWRESIZED or random.randint(1, 120) == 1:
 		gd.calc_strech()
@@ -245,13 +248,28 @@ while gd.Game_active:
 		              ui.button_maker(x_cord= gd.x_size/4 * 3 - 27, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 15, set_page_to= "_pink", button_output_type= "skin_change2"),
 		              ui.button_maker(x_cord= gd.x_size/4 * 3, y_cord= gd.y_size/2 + 54, x_size= 21, y_size= 21, texture= 16, set_page_to= "_grey", button_output_type= "skin_change2")]
 		
+		
 		for event in pygame.event.get():
 			general_events(event)
+			if event.type == pygame.MOUSEBUTTONDOWN:
+				if event.button == 1:
+					if gd.x_size / 2 - 90 < event.pos[0] < gd.x_size / 2 - 90 + 180 and 200 + 15 > event.pos[1] > 200 - 15:
+						mouse_down = True
+						print("button down")
+
+			if event.type == pygame.MOUSEBUTTONUP:
+				if event.button == 1:
+					mouse_down = False
+
+			if mouse_down:
+				mouse_position = event.pos
 		
 		Screen1.fill(color3)
 
-		Screen1.blit(mov.player1.frames["walk"][animation_tick%5], (gd.x_size/4 + 27, 100))
-		Screen1.blit(mov.player2.frames["walk"][animation_tick%5], (gd.x_size/4 * 3 - 27, 100))
+		print(ui.make_slider(gd.x_size / 2 - 90, 200, length= 180, position= mouse_position[0]))
+
+		Screen1.blit(mov.player1.frames["walk"][animation_tick%5], (gd.x_size/4 + 27, gd.y_size/2 - 100))
+		Screen1.blit(mov.player2.frames["walk"][animation_tick%5], (gd.x_size/4 * 3 - 27, gd.y_size/2 - 100))
 		mov.game_map.update_camera([mov.player1, mov.player2], gd.x_size, gd.y_size)
 
 	if gd.page == "pause":

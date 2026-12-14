@@ -5,6 +5,10 @@ import global_data as gd
 # animation frame rate is 12/s
 # clean up the code for making character spritesheets
 
+mouse_pos = [0, 0]
+mouse_tool = False
+sliders = []
+
 pygame.init()
 Screen1 = pygame.display.set_mode((800, 400), pygame.RESIZABLE)    
 color = (100, 100, 255)
@@ -80,6 +84,8 @@ ui_3 = pygame.transform.scale(ui_3, (44 * 3, 30 * 3))
 
 ui_4 = pygame.image.load("graphics/hud/shop_timer_display.png")
 ui_4 = pygame.transform.scale(ui_4, (38 * 3, 10 * 3))
+
+scroll_bar_backing = pygame.image.load("graphics/hud/scroll_bar_background.png")
 
 numbers_black = pygame.image.load("graphics/hud/zero_to_nine_num_black.png").convert_alpha()
 numbers_white = pygame.image.load("graphics/hud/zero_to_nine_num_white.png").convert_alpha()
@@ -212,6 +218,16 @@ def make_hud(x_cord, y_cord, mirror, bar: int, heart, scr_value = 100, money_val
 	for x in range(3):
 		Screen1.blit(mirror_image(held_equipment[inventory[x]], mirror), ((x_cord + held_equipment_mirror[x]), y_cord + 6))
 	
+def make_slider(x_cord: int = 0, y_cord: int = 0, length: int = 90, position: int = 45):
+	Screen1.blit(pygame.transform.scale(scroll_bar_backing, (length, 12)), (x_cord, y_cord))
+	if position > (x_cord + length):
+		position = x_cord + length
+	elif position < x_cord:
+		position = x_cord
+	Screen1.blit(pygame.transform.scale(indiviual_button[16], (7 * 3, 7 * 3)), (position - 3.5, y_cord - 4))
+	return((position - x_cord) / length)
+	
+
 
 def make_event_display(time, xpos = 333, ypos = 9, event = 14):
 	Screen1.blit(ui_3, (xpos, ypos))
@@ -270,14 +286,24 @@ while Game_active:
 				else:
 					heart_level = 0
 				print(heart_level)
+
 		if event.type == pygame.MOUSEBUTTONDOWN:
 			if event.button == 1:
-				particle.append([event.pos[0], event.pos[1], 120, random.randint(0, 4)])
+				if event.pos[0] > 200 and event.pos[0] < 200 + 270 and 200 + 10 > event.pos[1] > 200 - 10:
+					mouse_tool = True
+				#particle.append([event.pos[0], event.pos[1], 120, random.randint(0, 4)])
 
+		if event.type == pygame.MOUSEBUTTONUP:
+			if event.button == 1:
+				mouse_tool = False
 
+		if mouse_tool:
+			mouse_pos = event.pos
 	Screen1.fill(color)
 
-	Screen1.blit(scr_single[animation_tick % 8], (200,200))
+	print(make_slider(200, 200, length= 270, position= mouse_pos[0]))
+
+	#Screen1.blit(scr_single[animation_tick % 8], (200,200))
 
 	make_event_display(-42)
 	make_shop_display(-42)

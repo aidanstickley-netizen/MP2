@@ -1,7 +1,6 @@
 import test as mov
 import global_data as gd
 import random
-import pygame
 #114 pixels for the dash
 
 
