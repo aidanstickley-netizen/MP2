@@ -23,7 +23,16 @@ animation_tick = 0
 ticking_tool = 0
 
 mouse_down = False
-mouse_position = [0]
+mouse_position = [gd.x_size / 2]
+
+# transfers data causing stuff to work
+def implement_save_data():
+	mov.player1.frames = ui.get_player_texture2(gd.save_data["player1skin"])
+	mov.player2.frames = ui.get_player_texture2(gd.save_data["player2skin"])
+	gd.speed_mult = gd.save_data["speed_mult"]
+
+gd.retrive_data()
+implement_save_data()
 
 def general_events(event):
 	if event.type == pygame.WINDOWRESIZED or random.randint(1, 120) == 1:
@@ -39,19 +48,22 @@ def general_events(event):
 			for x in range(len(gd.buttons)):
 					if (gd.buttons[x].x_cord < event.pos[0] < gd.buttons[x].x_cord_max ) and (gd.buttons[x].y_cord < event.pos[1] < gd.buttons[x].y_cord_max):
 						if gd.buttons[x].button_output_type == "set_page":
+							gd.page = gd.buttons[x].page_output
+
 							if gd.page == "title":
-								mov.s_time_round=0
-								mov.total_time=0
+								gd.store_data(gd.save_data)
+								mov.s_time_round = 0
+								mov.total_time = 0
 								mov.reset()
 
-							gd.page = gd.buttons[x].page_output
 						elif gd.buttons[x].button_output_type == "call_function":
 							print(gd.buttons[x].page_output)
 						elif gd.buttons[x].button_output_type == "skin_change1":
-							print(f"set skin to {gd.buttons[x].page_output}")
+							gd.save_data["player1skin"] = str(gd.buttons[x].page_output)
 							mov.player1.frames = ui.get_player_texture2(gd.buttons[x].page_output)
+						
 						elif gd.buttons[x].button_output_type == "skin_change2":
-							print(f"set skin to {gd.buttons[x].page_output}")
+							gd.save_data["player2skin"] = str(gd.buttons[x].page_output)
 							mov.player2.frames = ui.get_player_texture2(gd.buttons[x].page_output)
 
 while gd.Game_active:
@@ -65,7 +77,11 @@ while gd.Game_active:
 				if event.button == 1:
 					if (event.pos[0] < 10) and (event.pos[1] < 10):
 						print("egg")
+						gd.reset_save_data()
+						implement_save_data()
 		Screen1.fill(color)
+		if gd.save_data["has_opened_game"] == False:
+			print("welcome to SCRW2:TFPVPBTFS:TS")
 
 	if gd.page == "battle1v1":
 		gd.current_match = "1v1"
@@ -266,7 +282,12 @@ while gd.Game_active:
 		
 		Screen1.fill(color3)
 
-		print(ui.make_slider(gd.x_size / 2 - 90, 200, length= 180, position= mouse_position[0]))
+		speed_mult_label = pygame.font.SysFont("arial", 20)
+		Screen1.blit(speed_mult_label.render(f"Game Speed: {round(gd.speed_mult, 3)}", True, (0, 0, 0)), (gd.x_size / 2 - 90, gd.y_size / 2 - 30))
+
+		# displays the slider and updates the output
+		gd.save_data["speed_mult"] = 1 + (ui.make_slider(gd.x_size / 2 - 90, gd.y_size / 2, length= 180, position= mouse_position[0]))
+		gd.speed_mult = gd.save_data["speed_mult"]
 
 		Screen1.blit(mov.player1.frames["walk"][animation_tick%5], (gd.x_size/4 + 27, gd.y_size/2 - 100))
 		Screen1.blit(mov.player2.frames["walk"][animation_tick%5], (gd.x_size/4 * 3 - 27, gd.y_size/2 - 100))
@@ -290,11 +311,14 @@ while gd.Game_active:
 
 	for x in range(len(gd.buttons)):
 		ui.flet_button(gd.buttons[x].x_cord, gd.buttons[x].y_cord, gd.buttons[x].x_size, gd.buttons[x].y_size, gd.buttons[x].texture_no)
+
+	#checks if the player has logged onto the game and played anything
+	if gd.page != "title" and gd.save_data["has_opened_game"] == False:
+		gd.save_data["has_opened_game"] = True
 	
 	pygame.display.update()
 	pygame.Clock().tick(60)
 	ticking_tool += 1
 	if ticking_tool % 5 == 0:
 		animation_tick += 1
-	#ui.tick_event_popup() fix
 	pygame.display.set_icon(ui.scr_single[animation_tick%8])
