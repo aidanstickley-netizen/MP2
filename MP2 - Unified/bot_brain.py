@@ -23,8 +23,8 @@ import random
 def fire_bullet():
 	mov.player2.fire()
 
-def trigger_lunge():
-	mov.player2.lunge(gd.lunge_str)
+def trigger_lunge(num):
+	mov.player2.lunge(gd.lunge_str*num)
 
 def trigger_jump():
 	if mov.player2.on_ground:
@@ -54,19 +54,35 @@ def walk_towards_player():
 	if mov.player1.pos_x < mov.player2.pos_x - 30:
 		move_left()
 		if mov.player2.pos_x - mov.player1.pos_x > 120 and mov.player2.dash_timer <= 0:
-			trigger_lunge()
+			trigger_lunge(1)
 	elif mov.player1.pos_x > mov.player2.pos_x + 30:
 		move_right()
 		if mov.player1.pos_x - mov.player2.pos_x > 120 and mov.player2.dash_timer <= 0:
-			trigger_lunge()
-	
+			trigger_lunge(1)
+def check_bellow():
+	if mov.player1.pos_y <= round(mov.player2.pos_y) and mov.player2.dash_timer <= 0:
+		move_right()
+		trigger_lunge(1.5)
+	else:
+		move_right()
+def check_above():
+	if mov.player1.pos_y >= round(mov.player2.pos_y) and mov.player2.dash_timer <= 0:
+		move_right()
+		trigger_lunge(1.5)
+		trigger_jump()
+	else:
+		move_right()
+		trigger_jump()
 def check_for_jump():
 	if mov.player1.pos_y < mov.player2.pos_y:
 		trigger_jump()
 
 def move_bot():
 	walk_towards_player()
-	check_for_jump()
-
-	if gd.bot_tick % 5 == 0:
+	#check_for_jump()
+	print(f"p1 = {mov.player1.pos_y}")
+	print(f"p2 =  {mov.player2.pos_y}")
+	check_above()
+	check_bellow()
+	if gd.bot_tick % 10 == 0:
 		fire_bullet()
