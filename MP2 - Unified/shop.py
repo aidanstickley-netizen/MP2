@@ -10,7 +10,7 @@ import global_data as gd
 # slot selection
 # make the shop buttons move when the screen is resized
 #btw i did cut some stuff from here, it should still work, right?
-
+inv_choice=0
 class shop_button:
 	def __init__(self, x: int, y: int, width: int, height: int, weapon_obj):
 		self.rect = pygame.Rect(x,y,width,height)
@@ -59,20 +59,27 @@ class shop_button:
 			target_player.money -= self.weapon.cost
 		target_player.equipped_weapon = self.wName
 		if self.wName not in target_player.inv:
-			empty_ids = {36, 39}
-			placed = False
-			for i, item_id in enumerate(target_player.inv):
-				if item_id in empty_ids:
-					target_player.inv[i] = self.weapon.num_id
-					target_player.active_slot = i
-					placed = True
-					break
-			if not placed:
-				target_player.inv[target_player.active_slot] = self.weapon.num_id
+			target_player.inv[inv_choice] = self.weapon.num_id
+			target_player.active_slot = inv_choice
 		target_player.equipped_weapon = self.wName
 		self.purchased = True
 		return True
-
+class button_maker():
+	def __init__(self, x: int, y: int, width: int, height: int, text= str):
+		self.rect = pygame.Rect(x,y,width,height)
+		self.name = text
+		self.font = pygame.font.SysFont("arial", 16)
+	def placeer_maker_button(self, surface: pygame.Surface):
+		bg_color = (50, 160, 80)
+		pygame.draw.rect(surface, bg_color, self.rect, border_radius=6)
+		name_surf = self.font.render(str(self.name), True, (255, 255, 255))
+		surface.blit(name_surf, (self.rect.x + 8, self.rect.y + 15))
+	def click_me(self,pos):
+		global inv_choice
+		if self.rect.collidepoint(pos):
+			return False
+		
+		return True
 def generate_shop(count = 10):
 	gd.daShopButton.clear()
 	availible = mov.weapons_database
@@ -85,14 +92,7 @@ def generate_shop(count = 10):
 		y_pos = 70 + (row * 105)
 		btn = shop_button(x_pos, y_pos, 140, 90, key)
 		gd.daShopButton.append(btn)
-
-def window_resize_buttons():
-	print(gd.daShopButton[0].x_pos) #temp
-	gd.daShopButton[0].x_pos = gd.x_size/2 - 365
-	print(gd.daShopButton[0].x_pos)#temp
-	#for x in gd.daShopButton:
-	#	print("hello@")
-
+	
 def general_events(event):
 	if event.type == pygame.WINDOWRESIZED or random.randint(1, 120) == 1:
 		gd.calc_strech()
@@ -129,7 +129,7 @@ def shop_main(surface: pygame.Surface):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for btn in gd.daShopButton:
                 btn.click_handler(event.pos, mov.player1)
-
+			
             for b in gd.buttons:
                 if (b.x_cord < event.pos[0] < b.x_cord_max) and (b.y_cord < event.pos[1] < b.y_cord_max):
                     if b.button_output_type == "set_page":
