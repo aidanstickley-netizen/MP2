@@ -59,7 +59,17 @@ class shop_button:
 			target_player.money -= self.weapon.cost
 		target_player.equipped_weapon = self.wName
 		if self.wName not in target_player.inv:
-			target_player.inv[2] = self.weapon.num_id # the 2 in the inv is the slot the purchased item is assigned to
+			empty_ids = {36, 39}
+			placed = False
+			for i, item_id in enumerate(target_player.inv):
+				if item_id in empty_ids:
+					target_player.inv[i] = self.weapon.num_id
+					target_player.active_slot = i
+					placed = True
+					break
+			if not placed:
+				target_player.inv[target_player.active_slot] = self.weapon.num_id
+		target_player.equipped_weapon = self.wName
 		self.purchased = True
 		return True
 

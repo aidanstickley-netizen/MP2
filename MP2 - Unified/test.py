@@ -62,17 +62,26 @@ class player(pygame.sprite.Sprite):
         self.pos_y = float(self.rect.y)
         self.pos_x = float(self.rect.x)
 
+        self.status_tick_timer: int = 0
+        self.is_stunned: bool = False
+
+        self.ed: DefenceOption = None
+        self.da: bool = False
+        self.dt: int = 0
+        self.dct: int = 0
     #makes player follow velocity, directions, etc
     def update(self, gravity, walls):
+            self.process_status_effects()
             self.velocity.x = 0
-            if self.moving_left:
-                self.velocity.x = -2 * gd.speed_mult
-                self.facing = -1
-            elif self.moving_right:
-                self.velocity.x = 2 * gd.speed_mult
-                self.facing = 1
-            else:
-                self.velocity.x = 0
+            if not self.is_stunned:
+                if self.moving_left:
+                    self.velocity.x = -2 * gd.speed_mult
+                    self.facing = -1
+                elif self.moving_right:
+                    self.velocity.x = 2 * gd.speed_mult
+                    self.facing = 1
+                else:
+                    self.velocity.x = 0
              # Horizontal tile collision
             
             total_vx = self.velocity.x + self.knockback.x
@@ -126,7 +135,16 @@ class player(pygame.sprite.Sprite):
             self.on_ground = False
             self.dash_timer = gd.dash_delay
 
-    def take_damage(self, amount: int):
+    def take_damage(self, amount: int, is_aoe: bool = False, bypass_defence: bool = False):
+        if not bypass_defence and self.da and self.ed:
+        # Check dodge chance first
+            if random.random() < self.ed.dodge_chance:
+                return  # Dodged completely!
+            amount = self.ed.mitigate_damage(amount, is_aoe_attack=is_aoe)
+
+        if amount <= 0:
+            return
+
         self.hp -= amount
         self.damage_timer = 90
         while self.hp <= 0 and self.hearts > 0:
@@ -178,6 +196,41 @@ class player(pygame.sprite.Sprite):
             bullet = weapon.create_bullet(self.rect.center, self.facing * 10, owner= self)
             Bullet_list.add(bullet)
             self.attact_timer = 30
+    def switch_slot(self, slot_index: int = None):
+        if slot_index is not None and 0 <= slot_index < len(self.inv):
+            self.active_slot = slot_index
+        else:
+            self.active_slot = (self.active_slot + 1) % len(self.inv)
+        self.equipped_weapon = weapons_database[self.inv[self.active_slot]].name
+    def process_status_effects(self):
+        self.is_stunned = any(eff["name"] == "stun" for eff in self.status_effects)
+
+        if not self.status_effects:
+            self.status_tick_timer = 0
+            return
+
+        self.status_tick_timer += 1
+        # Trigger once every 60 frames (1 second)
+        if self.status_tick_timer >= 60:
+            self.status_tick_timer = 0
+            for eff in self.status_effects[:]:  # Iterate over a copy so we can safely remove
+                if eff["damage_per_tick"] > 0:
+                    self.take_damage(eff["damage_per_tick"])
+                eff["duration"] -= 1
+                if eff["duration"] <= 0:
+                    self.status_effects.remove(eff)
+    def active_defence(self):
+        if self.ed and self.dct <= 0 and not self.da:
+            self.da = True
+            self.dt = self.ed.duration * 60
+    def update_de(self):
+        if self.dt>0:
+            self.dt -= 1
+            if self.dt <= 0:
+                self.da = False
+                self.dct = self.ed.cooldown
+        elif self.dct>0:
+            self.dct-=1
 
 class WeponsOptriom:
     def __init__(self, name: str, damage: int, cost: int, currency_type: str, cooldown: int, hit_effect: int, crit_chance: float, aoe: bool, image: pygame.Surface, short: bool = False, id: int = 0):
@@ -256,8 +309,8 @@ def reset():
     player2.knockback = pygame.math.Vector2(0, 0)
     player2.moving_left = False
     player2.moving_right = False
-    player2.pos_x = float(player1.rect.x)
-    player2.pos_y = float(player1.rect.y)
+    player2.pos_x = float(player2.rect.x)
+    player2.pos_y = float(player2.rect.y)
     Bullet_list.empty()
     if not player1.alive():
         sprites_list1.add(player1)
@@ -477,7 +530,7 @@ def update_bullets():
                 break
 
 player1 = player(p1_sheet, "hfud",(100, 100)) #idk whats going on here
-player2 = player(p2_sheet, "wer",  (300, 100))
+player2 = player(p2_sheet, "wer",  (700, 100))
 
 sprites_list1 = pygame.sprite.Group(player1,player2)
 sprites_list1.add(player1)
