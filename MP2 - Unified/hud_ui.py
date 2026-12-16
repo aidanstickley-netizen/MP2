@@ -72,6 +72,8 @@ hearts_sprite_sheet = pygame.image.load("graphics/hud/hearts.png").convert_alpha
 event_sprite_sheet = pygame.image.load("graphics/hud/current_event_sprite_sheet.png").convert_alpha()
 current_event = gather_frames(event_sprite_sheet, 16, 16, 3, 14)
 
+down_sprite_sheet = pygame.image.load("graphics/down_indicator.png").convert_alpha()
+player_down_event = gather_frames(down_sprite_sheet, 426, 240, 1, 2)
 
 ui_1 = pygame.image.load("graphics/hud/equipped_item_ui.png").convert_alpha()
 ui_1 = pygame.transform.scale(ui_1, (66 * 3, 17 * 3))

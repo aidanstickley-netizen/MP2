@@ -59,12 +59,14 @@ def walk_towards_player():
 		move_right()
 		if mov.player1.pos_x - mov.player2.pos_x > 120 and mov.player2.dash_timer <= 0:
 			trigger_lunge(1)
+			
 def check_bellow():
 	if mov.player1.pos_y <= round(mov.player2.pos_y) and mov.player2.dash_timer <= 0:
 		move_right()
 		trigger_lunge(1.5)
 	else:
 		move_right()
+
 def check_above():
 	if mov.player1.pos_y >= round(mov.player2.pos_y) and mov.player2.dash_timer <= 0:
 		move_right()

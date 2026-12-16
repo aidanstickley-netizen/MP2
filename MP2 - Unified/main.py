@@ -5,6 +5,7 @@ import test as mov
 import global_data as gd
 import shop
 import bot_brain as bot
+import particles_maker as part
 # frame rate is 60/s
 # animation frame rate is 12/s
 total_time = 0
@@ -25,6 +26,12 @@ ticking_tool = 0
 mouse_down = False
 mouse_position = [gd.x_size / 2]
 
+def blit_if_players_down():
+	if mov.player1.hearts <= 0:
+		Screen1.blit(pygame.transform.scale(ui.player_down_event[0], (gd.x_size, gd.y_size)), (0,0))
+	elif mov.player2.hearts <= 0:
+		Screen1.blit(pygame.transform.scale(ui.player_down_event[1], (gd.x_size, gd.y_size)), (0,0))
+	
 # transfers data causing stuff to work
 def implement_save_data():
 	mov.player1.frames = ui.get_player_texture2(gd.save_data["player1skin"])
@@ -75,6 +82,9 @@ while gd.Game_active:
 			general_events(event)
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if event.button == 1:
+					part.add_new_particle(random.randint(0, 4), 120, event.pos[0], event.pos[1], True)#temp
+					part.add_new_particle(random.randint(0, 4), 120, event.pos[0]+ 100, event.pos[1])#temp
+
 					if (event.pos[0] < 10) and (event.pos[1] < 10):
 						print("egg")
 						gd.reset_save_data()
@@ -170,7 +180,8 @@ while gd.Game_active:
 		
 		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money, mov.player1.inv, mov.player1.active_slot)
 		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money, mov.player2.inv, mov.player2.active_slot)
-		
+		blit_if_players_down()
+
 	if gd.page == "battlevbot":
 		gd.current_match = "vbot"
 		gd.buttons = [ui.button_maker(x_cord= gd.x_size - 60, y_cord= gd.y_size - 60, texture= 7, set_page_to= "pause"),
@@ -241,7 +252,8 @@ while gd.Game_active:
 		
 		ui.make_hud(15, 15, False, mov.player1.hp -1, mov.player1.hearts, mov.player1.rings, mov.player1.money, mov.player1.inv, mov.player1.active_slot)
 		ui.make_hud(gd.x_size - 215, 15, True, mov.player2.hp -1, mov.player2.hearts, mov.player2.rings, mov.player2.money, mov.player2.inv, mov.player2.active_slot)
-				
+		blit_if_players_down()
+		
 	if gd.page == "settings":
 		gd.buttons = [ui.button_maker(x_cord= gd.x_size/2 - 90, y_cord= gd.y_size - 100, x_size= 180, y_size= 60, texture= 0, set_page_to= "title"),
 		              ui.button_maker(x_cord= gd.x_size/4, y_cord= gd.y_size/2, x_size= 21, y_size= 21, texture= 8, set_page_to= "_red", button_output_type= "skin_change1"),
@@ -315,10 +327,13 @@ while gd.Game_active:
 	#checks if the player has logged onto the game and played anything
 	if gd.page != "title" and gd.save_data["has_opened_game"] == False:
 		gd.save_data["has_opened_game"] = True
-	
+
+	part.blit_all_particles()
+
 	pygame.display.update()
 	pygame.Clock().tick(60)
 	ticking_tool += 1
 	if ticking_tool % 5 == 0:
 		animation_tick += 1
+
 	pygame.display.set_icon(ui.scr_single[animation_tick%8])

@@ -4,9 +4,10 @@ import math
 import hud_ui as ui
 from map_test import LevelMap
 import global_data as gd
+import particles_maker as part
 pygame.init()
 
-#fix bug where players don't respawn
+#fix bug when players don't die bc of events (it gets angry at my code)
 
 gravity = 0.8
 
@@ -202,6 +203,7 @@ class player(pygame.sprite.Sprite):
         else:
             self.active_slot = (self.active_slot + 1) % len(self.inv)
         self.equipped_weapon = weapons_database[self.inv[self.active_slot]].name
+    
     def process_status_effects(self):
         self.is_stunned = any(eff["name"] == "stun" for eff in self.status_effects)
 
@@ -213,12 +215,16 @@ class player(pygame.sprite.Sprite):
         # Trigger once every 60 frames (1 second)
         if self.status_tick_timer >= 60:
             self.status_tick_timer = 0
+
             for eff in self.status_effects[:]:  # Iterate over a copy so we can safely remove
+                part.add_new_particle(type= 0, lifetime= 200, x_pos= self.pos_x, y_pos= self.pos_y)
+
                 if eff["damage_per_tick"] > 0:
                     self.take_damage(eff["damage_per_tick"])
                 eff["duration"] -= 1
                 if eff["duration"] <= 0:
                     self.status_effects.remove(eff)
+
     def active_defence(self):
         if self.ed and self.dct <= 0 and not self.da:
             self.da = True

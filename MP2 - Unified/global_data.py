@@ -11,7 +11,7 @@ daShopButton = [] #stores shop buttons information
 save_data = {}
 
 timexm = 1 #time multiplier (1 is default)
-rogue = 1 # the current active rogue event
+rogue = 15 # the current active rogue event
 
 x_strech = 1
 y_strech = 1
@@ -24,16 +24,13 @@ lunge_str = 4
 
 bot_tick = 0
 
-floor_y = y_size - 50
-
 def calc_strech():
-    global x_strech, x_size, y_strech, y_size, floor_y
+    global x_strech, x_size, y_strech, y_size
     screen_size = pygame.display.get_window_size()
     x_strech = screen_size[0] / 800
     y_strech = screen_size[1] / 400
     x_size = screen_size[0]
     y_size = screen_size[1]
-    floor_y = y_size - 50
 
 def retrive_data():
     global save_data
