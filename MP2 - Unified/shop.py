@@ -99,7 +99,6 @@ class button_maker():
 		return False
 def generate_shop(count = 10):
 	gd.daShopButton.clear()
-	availible = mov.weapons_database
 	chosen_weapons = random.choices(mov.weapons_database, k=7)
 	chosen_defences = random.choices(mov.defence_database, k=3)
 	shop_items = chosen_weapons + chosen_defences
@@ -133,7 +132,7 @@ def general_events(event):
 							mov.player1.frames = mov.ui.get_player_texture2(gd.buttons[x].page_output)
 slot_buttons = [
     button_maker(35 + (i * 110), 400, 100, 50, f"Slot {i + 1}", i)
-    for i in range(2)
+    for i in range(3)
 ]
 switch_player_rect = pygame.Rect(380, 300, 160, 45)
 
