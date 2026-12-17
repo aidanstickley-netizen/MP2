@@ -49,7 +49,7 @@ class player(pygame.sprite.Sprite):
 
         self.rect = self.image.get_rect(midbottom= spawning_location)
 
-        self.inv: list = [0,3,14] # set to 000
+        self.inv: list = [36,36,36] # set to 000
         self.active_slot: int = 0
 
         self.status_effects: list[dict] = []
@@ -265,16 +265,16 @@ class WeponsOptriom:
             is_crit=is_crit
         )
 class DefenceOption:
-    def __init__(self,name,block_amount,cost,currency,cooldown,duration,dodge_chance,is_aoe_shield):
+    def __init__(self,name,block_amount,cost,currency,cooldown,duration,dodge_chance,is_aoe_shield,description):
         self.name = name
         self.block_amount = block_amount
         self.cost = cost
-        self.currency = currency
+        self.currency_type = currency
         self.cooldown = cooldown
         self.duration = duration
         self.dodge_chance = dodge_chance
         self.is_aoe_shield = is_aoe_shield
-        self.description = "hello" + self.name
+        self.description = description or "hello" + self.name
     def mitigate_damage(self, incoming_damage, is_aoe_attack=False):
         effective_block = self.block_amount
         if is_aoe_attack and not self.is_aoe_shield:
@@ -433,6 +433,7 @@ effects = {
     5: {"name": "tetanus", "damage_per_tick": 1, "duration": 5}, #3
     6: {"name": "stun", "damage_per_tick": 0, "duration": 1}, #4
 }
+
 weapons_database = [ # you may want to make this more effecient, you can figure it out
     WeponsOptriom("Bone Spear", 38, 30, "money", 15, 2, 0.15, False, ui.held_equipment[0], True, id= 0),
     WeponsOptriom("bat w nails", 6, 2, "rings",1, 2, 0.10, False, ui.held_equipment[1], id= 1),
@@ -475,6 +476,17 @@ weapons_database = [ # you may want to make this more effecient, you can figure 
     WeponsOptriom("watermelon", 400, 300, "rings",17, 1, 0.02, True,ui.held_equipment[38], id= 38),
     WeponsOptriom("bare fists", 1, 0, "rings", 1, 1, 0.5, False, ui.held_equipment[39], True , id= 39)
 ]
+defence_database = [
+    DefenceOption("Trash Can Lid", 4, 15, "rings", 8, 3, 0.05, False, 
+                  "Stolen from behind a Denny's. Smells terrible, blocks slightly."),
+    DefenceOption("Riot Shield", 10, 40, "money", 12, 4, 0.0, True, 
+                  "Left behind after the Great Watermelon Incident of '98."),
+    DefenceOption("Frying Pan", 6, 25, "rings", 6, 2, 0.15, False, 
+                  "Seasoned with 40 years of grease. Makes a loud clang."),
+    DefenceOption("Energy Bubble", 15, 70, "money", 15, 3, 0.10, True, 
+                  "Illegal experimental tech bought off a shady wizard in an alley."),
+]
+
 screen1 = pygame.display.set_mode((800,400))
 game_map = LevelMap("graphics/Map1", tile_size= 16)
 player1_image = pygame.image.load("graphics/characters/scr_guy_blue.png").convert_alpha()
