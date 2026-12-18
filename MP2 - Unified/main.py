@@ -65,6 +65,7 @@ def general_events(event):
 
 						elif gd.buttons[x].button_output_type == "call_function":
 							print(gd.buttons[x].page_output)
+							
 						elif gd.buttons[x].button_output_type == "skin_change1":
 							gd.save_data["player1skin"] = str(gd.buttons[x].page_output)
 							mov.player1.frames = ui.get_player_texture2(gd.buttons[x].page_output)
@@ -89,6 +90,12 @@ while gd.Game_active:
 						print("egg")
 						gd.reset_save_data()
 						implement_save_data()
+						print("your save data has been reset")
+						mov.player1.money += 10000000
+						mov.player1.rings += 10000000
+						mov.player2.money += 10000000
+						mov.player2.rings += 10000000
+
 		Screen1.fill(color)
 		if gd.save_data["has_opened_game"] == False:
 			print("welcome to SCRW2:TFPVPBTFS:TS")

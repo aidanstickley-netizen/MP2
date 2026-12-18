@@ -119,6 +119,7 @@ number = [gather_frames(numbers_black, 3, 7, 3, 11),
 	
 held_equipment = gather_frames(equipment, 13, 13, 3, 75)
 held_equipment = gather_frames(pygame.image.load("graphics/equipment/weapons_22+.png"), 13, 13, 3, 50) # temp
+held_equipment[18] = pygame.image.load("graphics/equipment/rpg_texture.png")
 
 particle_textures = [gather_frames(particles_spritsheet, 9, 9, 3, 5), gather_frames(particles_spritsheet, 9, 9, 3, 5, 1)]
 
@@ -138,6 +139,7 @@ def get_player_texture(player_spritesheet):
 	"jump": gather_frames(player_spritesheet, 13, 21, 3, 5, 4),
 	"damage": gather_frames(player_spritesheet, 13, 21, 3, 5, 5)
 	}
+
 def get_player_texture2(player_spritesheet_id: str):
 	player_spritesheet = pygame.image.load("graphics/characters/scr_guy"+ player_spritesheet_id +".png")
 	return {
@@ -232,12 +234,11 @@ def make_slider(x_cord: int = 0, y_cord: int = 0, length: int = 90, position: in
 
 
 def make_event_display(time, xpos = 333, ypos = 9, event = 14):
-	Screen1.blit(ui_3, (xpos, ypos))
-	try:
+	
+	if event != 15:
+		Screen1.blit(ui_3, (xpos, ypos))
 		Screen1.blit(current_event[event -1], (xpos + 42, ypos + 6))
-	except:
-		print(f"error bliting item in hud ui {event -1}") #blank event error
-	display_num(time, xpos + 45 + 12 - 2, ypos + 66)
+		display_num(time, xpos + 45 + 12 - 2, ypos + 66)
 
 def make_shop_display(time, xpos = 342, ypos = 370):
 	Screen1.blit(ui_4, (xpos, ypos))

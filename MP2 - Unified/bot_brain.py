@@ -4,22 +4,6 @@ import random
 import pygame
 #114 pixels for the dash
 
-
-
-#if event.key == pygame.K_i and mov.player2.on_ground:
-	#mov.player2.velocity.y = -15
-	#mov.player2.on_ground = False
-#if event.key == pygame.K_j:
-#	mov.player2.moving_left = True
-#if event.key == pygame.K_l:
-#	mov.player2.moving_right = True
-#if event.key == pygame.K_k and mov.player2.alive():
-
-
-#				if event.key == pygame.K_j:
-			#		mov.player2.moving_left = False
-			#	if event.key == pygame.K_l:
-			#		mov.player2.moving_right = False
 movment={
 	"decision_timer": 0,
     "committed_dir": 0,  # -1 for left, 1 for right, 0 for stop
@@ -93,6 +77,7 @@ def dectect_ledge():
 			movment["stuck_timer"] = 0
 	movment["last_x"] = mov.player2.pos_x
 	return movment["stuck_timer"] > 4
+
 def dont_fall(direction, distance=24):
 	if direction == 0:
 		return True

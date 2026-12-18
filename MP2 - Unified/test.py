@@ -53,7 +53,6 @@ class player(pygame.sprite.Sprite):
         self.active_slot: int = 0
 
         self.status_effects: list[dict] = []
-        self.equipped_weapon: str = "bat w nails"
 
         self.last_shot_time: int = 0
         self.damage_timer = 0
@@ -197,12 +196,7 @@ class player(pygame.sprite.Sprite):
             bullet = weapon.create_bullet(self.rect.center, self.facing * 10, owner= self)
             Bullet_list.add(bullet)
             self.attact_timer = 30
-    def switch_slot(self, slot_index: int = None):
-        if slot_index is not None and 0 <= slot_index < len(self.inv):
-            self.active_slot = slot_index
-        else:
-            self.active_slot = (self.active_slot + 1) % len(self.inv)
-        self.equipped_weapon = weapons_database[self.inv[self.active_slot]].name
+            
     
     def process_status_effects(self):
         self.is_stunned = any(eff["name"] == "stun" for eff in self.status_effects)
@@ -287,12 +281,14 @@ def resetrougeframe():
     active_rogue_img = None
     rogue_display_timer = 0
     rogue_y = -100.0
+    gd.rogue = 15
 
 #resets the event, (respawns players, player postion)
 def reset():
     global sprites_list1
     resetrougeframe()
     gd.timexm = 1
+
     player1.hp = 8
     player1.hearts = 12
     player1.rings = 10
@@ -305,6 +301,11 @@ def reset():
     player1.moving_right = False
     player1.pos_x = float(player1.rect.x)
     player1.pos_y = float(player1.rect.y)
+    player1.state = "idle"
+    player1.damage_timer = 0
+    player1.attact_timer = 0
+    player1.dash_timer = 0
+
     player2.hp = 8
     player2.hearts = 12
     player2.rings = 10
@@ -317,6 +318,11 @@ def reset():
     player2.moving_right = False
     player2.pos_x = float(player2.rect.x)
     player2.pos_y = float(player2.rect.y)
+    player2.state = "idle"
+    player2.damage_timer = 0
+    player2.attact_timer = 0
+    player2.dash_timer = 0
+
     Bullet_list.empty()
     if not player1.alive():
         sprites_list1.add(player1)
@@ -474,7 +480,7 @@ weapons_database = [ # you may want to make this more effecient, you can figure 
     WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False, ui.held_equipment[36],True, id= 36),
     WeponsOptriom("Broom", 150, 200, "rings",12, 1, 0.05, False, ui.held_equipment[37], id= 37),
     WeponsOptriom("watermelon", 400, 300, "rings",17, 1, 0.02, True,ui.held_equipment[38], id= 38),
-    WeponsOptriom("bare fists", 1, 0, "rings", 1, 1, 0.5, False, ui.held_equipment[39], True , id= 39)
+    WeponsOptriom("blank", 1, 0, "rings", 1, 1, 0.5, False, ui.held_equipment[39], True , id= 39)
 ]
 defence_database = [
     DefenceOption("Trash Can Lid", 4, 15, "rings", 8, 3, 0.05, False, 
