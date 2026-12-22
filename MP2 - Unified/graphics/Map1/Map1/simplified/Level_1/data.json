@@ -1,0 +1,15 @@
+{
+	"identifier": "Level_1",
+	"uniqueIdentifer": "2cc9a540-e4f0-11f1-8bb3-1b4bcfa96036",
+	"x": -1,
+	"y": -1,
+	"width": 800,
+	"height": 400,
+	"bgColor": "#696A79",
+	"neighbourLevels": [],
+	"customFields" : {},
+	"layers": [
+		"Tiles.png"
+	],
+	"entities" : {}
+}

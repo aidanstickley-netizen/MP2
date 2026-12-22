@@ -230,8 +230,6 @@ def make_slider(x_cord: int = 0, y_cord: int = 0, length: int = 90, position: in
 		position = x_cord
 	Screen1.blit(pygame.transform.scale(indiviual_button[16], (7 * 3, 7 * 3)), (position - 3.5, y_cord - 4))
 	return((position - x_cord) / length)
-	
-
 
 def make_event_display(time, xpos = 333, ypos = 9, event = 14):
 	

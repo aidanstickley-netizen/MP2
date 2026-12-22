@@ -20,12 +20,16 @@ import pygame
 			#		mov.player2.moving_left = False
 			#	if event.key == pygame.K_l:
 			#		mov.player2.moving_right = False
+
 movment={
 	"decision_timer": 0,
     "committed_dir": 0,  # -1 for left, 1 for right, 0 for stop
     "stuck_timer": 0,
-    "last_x": 0
+    "last_x": 0,
+    "escape_dir": 0,
+    "escape_timer": 0,
 }
+
 def fire_bullet():
 	mov.player2.fire()
 
@@ -57,19 +61,21 @@ def move_right():
 def clear_walking_movment():
 	mov.player2.moving_right = False
 	mov.player2.moving_left = False
+
 def detect_platform():
 	head_sensor = pygame.Rect(
-        mov.player2.rect.left,
+        mov.player2.rect.left - 4,
         mov.player2.rect.top - 120,
-        mov.player2.rect.width,
+        mov.player2.rect.width + 8,
         120
     )
 	return head_sensor.collidelist(mov.game_map.walls) != -1
-def mov_bot(target_x, target_y,min_dist=90, max_dist=180):
+
+def mov_bot(target_x, target_y,min_dist=60, max_dist=70):
 	dx = target_x - mov.player2.pos_x
 	dy = target_y - mov.player2.pos_y
 	dist_x = abs(dx)
-	if abs(dx) <= 60:
+	if abs(dx) <= max_dist:
 		if dist_x < min_dist:
 			# Too close: back away from player1
 			new_dir = 1 if dx < 0 else -1
@@ -103,9 +109,23 @@ def dectect_ledge():
 			movment["stuck_timer"] = 0
 	movment["last_x"] = mov.player2.pos_x
 	return movment["stuck_timer"] > 4
+
+def detect_wall(direction):
+    if direction == 0:
+        return False
+    sensor_x = mov.player2.rect.right if direction == 1 else mov.player2.rect.left - 6
+    sensor = pygame.Rect(
+        sensor_x,
+        mov.player2.rect.top + 4,
+        6,
+        mov.player2.rect.height - 8
+    )
+    return sensor.collidelist(mov.game_map.walls) != -1
+
 def has_ground_below(x_pos, start_y, max_drop=300):
     sensor = pygame.Rect(x_pos - 4, start_y, 8, max_drop)
     return sensor.collidelist(mov.game_map.walls) != -1
+
 def dont_fall(direction, distance=36):
 	if direction == 0:
 		return True
@@ -117,32 +137,56 @@ def dont_fall(direction, distance=36):
 	sensor_y = mov.player2.rect.bottom + 4
 	sensor = pygame.Rect(sensor_x - 4, sensor_y, 8, 16)
 	return sensor.collidelist(mov.game_map.walls) != -1
+
 def move_bot():
-    # 1. Target player1's exact position
     target_x = mov.player1.pos_x
     target_y = mov.player1.pos_y
 
     dx, dy, direction = mov_bot(target_x, target_y)
-    ground_ahead = dont_fall(direction, distance=36)
-    dash_land_x = mov.player2.rect.centerx + (direction * 114)
-    safe_to_dash = dont_fall(direction, distance=130) and has_ground_below(
-        dash_land_x, mov.player2.rect.bottom, max_drop=48
-    )
     player_is_below = dy > 24
     player_is_above = dy < -48
     player_is_same_level = abs(dy) <= 48
-	# 2. Apply horizontal movement
-    blocked_above = dectect_ledge()
-    if player_is_above and blocked_above and direction == 0:
-        # Pick whichever side of the stage center is closer (keeps us away from outer pits)
-        direction = -1 if mov.player2.rect.centerx < (mov.game_map.width // 2) else 1
+
+    blocked_above = detect_platform()
+
+    # 1. Navigate around floating platforms when target is above
+    if player_is_above and blocked_above:
+        if movment["escape_timer"] <= 0:
+            movment["escape_dir"] = (
+                -1 if mov.player2.rect.centerx < (mov.game_map.width // 2) else 1
+            )
+            movment["escape_timer"] = 25
+        direction = movment["escape_dir"]
         movment["committed_dir"] = direction
+    elif movment["escape_timer"] > 0:
+        movment["escape_timer"] -= 1
+        direction = movment["escape_dir"]
+        if not blocked_above and mov.player2.on_ground:
+            trigger_jump()
+            movment["escape_timer"] = 0
+
+    hit_wall = detect_wall(direction)
+    ground_ahead = dont_fall(direction, distance=36)
+    if movment["escape_timer"] > 0 and (hit_wall or not ground_ahead):
+        movment["escape_dir"] *= -1
+        direction = movment["escape_dir"]
+        hit_wall = detect_wall(direction)
+        ground_ahead = dont_fall(direction, distance=36)
+
+    dash_land_x = mov.player2.rect.centerx + (direction * 114)
+    safe_to_dash = (
+        not hit_wall
+        and dont_fall(direction, distance=130)
+        and has_ground_below(dash_land_x, mov.player2.rect.bottom, max_drop=48)
+    )
+
     future_x = mov.player2.rect.centerx + (direction * 40)
     safe_to_drop = player_is_below and has_ground_below(
         future_x, mov.player2.rect.bottom, max_drop=300
     )
-    at_edge = (direction != 0 and not ground_ahead and mov.player2.on_ground and not safe_to_drop)
-    
+    at_edge = direction != 0 and not ground_ahead and mov.player2.on_ground and not safe_to_drop
+
+    # 2. Apply horizontal movement
     if at_edge:
         can_jump_gap = (
             abs(dx) > 64
@@ -175,17 +219,15 @@ def move_bot():
         else:
             clear_walking_movment()
 
-    # 2. Vertical and obstacle navigation
-    hit_wall = dectect_ledge()
-    if (player_is_above or hit_wall) and not at_edge:
+    # 3. Jump over walls or up toward target when headroom is clear
+    if ((player_is_above and not blocked_above) or hit_wall) and not at_edge:
         trigger_jump()
-        movment["stuck_timer"] = 0
 
-    # 3. Aggressive chase dash
+    # 4. Aggressive chase dash
     if player_is_same_level and abs(dx) > 140 and safe_to_dash and mov.player2.on_ground:
         trigger_lunge(1.0)
 
-    # 4. Combat
+    # 5. Combat
     if gd.bot_tick % 4 == 0 and abs(dy) < 80:
         aim_dir = -1 if dx < 0 else 1
         mov.player2.facing = aim_dir

@@ -56,8 +56,12 @@ def general_events(event):
 					if (gd.buttons[x].x_cord < event.pos[0] < gd.buttons[x].x_cord_max ) and (gd.buttons[x].y_cord < event.pos[1] < gd.buttons[x].y_cord_max):
 						if gd.buttons[x].button_output_type == "set_page":
 							gd.page = gd.buttons[x].page_output
-
-							if gd.page == "title":
+							if gd.page in ("battle1v1", "battlevbot"):
+								gd.current_match = "1v1" if gd.page == "battle1v1" else "vbot"
+								mov.game_map.load_random_level()
+								mov.player1.rect.topleft = mov.game_map.p1_spawn
+								mov.player2.rect.topleft = mov.game_map.p2_spawn
+							elif gd.page == "title":
 								gd.store_data(gd.save_data)
 								mov.s_time_round = 0
 								mov.total_time = 0
@@ -174,7 +178,7 @@ while gd.Game_active:
 		mov.game_map.draw(Screen1)
 		mov.game_map.draw_group(Screen1, mov.sprites_list1)
 		mov.game_map.draw_group(Screen1, mov.Bullet_list)
-		
+		part.blit_all_particles((mov.game_map.cam_x, mov.game_map.cam_y))
 		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
 			if mov.rogue_y < gd.y_size * 0.45:
 				mov.rogue_y += 1.8
@@ -246,7 +250,7 @@ while gd.Game_active:
 		mov.game_map.draw(Screen1)
 		mov.game_map.draw_group(Screen1, mov.sprites_list1)
 		mov.game_map.draw_group(Screen1, mov.Bullet_list)
-
+		part.blit_all_particles((mov.game_map.cam_x, mov.game_map.cam_y))
 		if mov.rogue_display_timer > 0 and mov.active_rogue_img is not None:
 			if mov.rogue_y < gd.y_size * 0.45:
 				mov.rogue_y += 1.8
@@ -334,8 +338,6 @@ while gd.Game_active:
 	#checks if the player has logged onto the game and played anything
 	if gd.page != "title" and gd.save_data["has_opened_game"] == False:
 		gd.save_data["has_opened_game"] = True
-
-	part.blit_all_particles()
 
 	pygame.display.update()
 	pygame.Clock().tick(60)

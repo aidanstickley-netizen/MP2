@@ -34,8 +34,8 @@ class player(pygame.sprite.Sprite):
         self.max_hp: int = 8
         self.hearts: int = 12
         self.max_hearts: int = 12
-        self.rings: int = 10
-        self.money: int = 10
+        self.rings: int = 1000000000
+        self.money: int = 1000000000
 
         self.facing = 1
         self.moving_left = False
@@ -211,7 +211,7 @@ class player(pygame.sprite.Sprite):
             self.status_tick_timer = 0
 
             for eff in self.status_effects[:]:  # Iterate over a copy so we can safely remove
-                part.add_new_particle(type= 0, lifetime= 200, x_pos= self.pos_x, y_pos= self.pos_y)
+                part.add_new_particle(type=0, lifetime=200, x_pos=0, y_pos=0, wobble=True, target=self)
 
                 if eff["damage_per_tick"] > 0:
                     self.take_damage(eff["damage_per_tick"])
@@ -258,6 +258,7 @@ class WeponsOptriom:
             damage=final_damage,
             is_crit=is_crit
         )
+
 class DefenceOption:
     def __init__(self,name,block_amount,cost,currency,cooldown,duration,dodge_chance,is_aoe_shield,description):
         self.name = name
@@ -293,14 +294,20 @@ def reset():
     player1.hearts = 12
     player1.rings = 10
     player1.money = 10
-    player1.rect.x = 100
-    player1.rect.y = 100
+    if gd.current_match == "1v1":
+        player1.rect.x = 100
+        player1.rect.y = 350
+        player1.pos_x = float(player1.rect.x)
+        player1.pos_y = float(player1.rect.y)
+    else:
+        player1.rect.x = 100
+        player1.rect.y = 100
+        player1.pos_x = float(player1.rect.x)
+        player1.pos_y = float(player1.rect.y)
     player1.velocity = pygame.math.Vector2(0, 0)
     player1.knockback = pygame.math.Vector2(0, 0)
     player1.moving_left = False
     player1.moving_right = False
-    player1.pos_x = float(player1.rect.x)
-    player1.pos_y = float(player1.rect.y)
     player1.state = "idle"
     player1.damage_timer = 0
     player1.attact_timer = 0
@@ -310,14 +317,20 @@ def reset():
     player2.hearts = 12
     player2.rings = 10
     player2.money = 10
-    player2.rect.x = 700
-    player2.rect.y = 100
+    if gd.current_match == "1v1":
+        player2.rect.x = 700
+        player2.rect.y = 350
+        player2.pos_x = float(player2.rect.x)
+        player2.pos_y = float(player2.rect.y)
+    else:
+        player2.rect.x = 650
+        player2.rect.y = 100
+        player2.pos_x = float(player2.rect.x)
+        player2.pos_y = float(player2.rect.y)
     player2.velocity = pygame.math.Vector2(0, 0)
     player2.knockback = pygame.math.Vector2(0, 0)
     player2.moving_left = False
     player2.moving_right = False
-    player2.pos_x = float(player2.rect.x)
-    player2.pos_y = float(player2.rect.y)
     player2.state = "idle"
     player2.damage_timer = 0
     player2.attact_timer = 0
@@ -430,7 +443,10 @@ def rogueEvents(player1,player2):
     elif gd.rogue == 14 and rxo==True:
         player1.money+=20
         player2.money+=20
-
+    if player1.hearts <= 0 and player1.alive():
+        player1.kill()
+    if player2.hearts <= 0 and player2.alive():
+        player2.kill()
 effects = {
     1: {"name": "no effect", "damage_per_tick": 0, "duration": 0}, # v effect id stuff
     2: {"name": "bleed", "damage_per_tick": 1, "duration": 2}, #0
@@ -440,48 +456,49 @@ effects = {
     6: {"name": "stun", "damage_per_tick": 0, "duration": 1}, #4
 }
 
-weapons_database = [ # you may want to make this more effecient, you can figure it out
-    WeponsOptriom("Bone Spear", 38, 30, "money", 15, 2, 0.15, False, ui.held_equipment[0], True, id= 0),
-    WeponsOptriom("bat w nails", 6, 2, "rings",1, 2, 0.10, False, ui.held_equipment[1], id= 1),
-    WeponsOptriom("Floor tile", 550, 689, "rings", 4, 2, 0.05, True, ui.held_equipment[2], id= 2),
-    WeponsOptriom("Rusty nail", 100, 400, "rings",12, 5, 0.10, False,ui.held_equipment[3], id= 3),
-    WeponsOptriom("fireball", 50, 35, "money",14, 4, 0.10, True,ui.held_equipment[4], id= 4),
-    WeponsOptriom("Scythe Swing", 5, 2, "money",3, 2, 0.15, True, ui.held_equipment[5],True, id= 5),
-    WeponsOptriom("curtainrod", 200, 300, "rings",14, 1, 0.05, False,ui.held_equipment[6],True, id= 6),
-    WeponsOptriom("plunger", 199, 150, "rings",15, 3, 0.05, False, ui.held_equipment[7], id= 7),
-    WeponsOptriom("Katana Strike", 32, 18, "rings",4, 2, 0.20, False,ui.held_equipment[8], id= 8),
-    WeponsOptriom("Chain Lightning", 65, 55, "money", 14, 6, 0.15, True,ui.held_equipment[9], id= 9),
-    WeponsOptriom("Axe", 200, 300, "rings",14, 2, 0.15, False,ui.held_equipment[10],True, id= 10),
-    WeponsOptriom("Rocket Barrage", 55, 45, "rings",14, 1, 0.05, True, ui.held_equipment[11], id= 11),
-    WeponsOptriom("Kunai Throw", 12, 8, "rings",1, 1, 0.10, False,ui.held_equipment[12], id= 12),
-    WeponsOptriom("towel", 200, 500, "rings",7, 1, 0.05, False,ui.held_equipment[13], id= 13),
-    WeponsOptriom("bic lighter", 100, 300, "money",7, 4, 0.10, False,ui.held_equipment[14],True, id= 14),
-    WeponsOptriom("Laser Pistol", 22, 25, "money",4, 1, 0.15, False,ui.held_equipment[15], id= 15),
-    WeponsOptriom("lighting", 90, 60, "money",18, 6, 0.15, False,ui.held_equipment[16], id= 16),
-    WeponsOptriom("tommy gun", 45, 35, "rings",1, 1, 0.10, True, ui.held_equipment[17], id= 17),
-    WeponsOptriom("RPG", 95, 80, "rings",20, 1, 0.05, True, ui.held_equipment[18], id= 18),
-    WeponsOptriom("Plasma Cannon", 85, 75, "money",12, 4, 0.10, True, ui.held_equipment[19], id= 19),
-    WeponsOptriom("Nanite Spike", 7, 3, "rings",3, 3, 0.25, False,ui.held_equipment[20],True, id= 20),
-    WeponsOptriom("Smoke Slash", 40, 22, "rings",9, 6, 0.15, True,ui.held_equipment[21], id= 21),
-    WeponsOptriom("Shuriken Storm", 24, 14, "rings",2, 1, 0.05, True,ui.held_equipment[22], id= 22),
-    WeponsOptriom("Arcane Missile", 18, 12, "money", 2, 1, 0.20, False,ui.held_equipment[23], id= 23),
-    WeponsOptriom("Venom Cloud", 15, 25, "money", 11, 3, 0.05, True,ui.held_equipment[24], id= 24),
-    WeponsOptriom("Meteor Shower", 140, 110, "money", 25, 4, 0.10, True,ui.held_equipment[25], id= 25),
-    WeponsOptriom("Blood Siphon", 35, 40, "money", 10, 2, 0.10, False,ui.held_equipment[26], id= 26),
-    WeponsOptriom("Water Jet", 20, 15, "money", 4, 1, 0.10, False,ui.held_equipment[27], id= 27),
-    WeponsOptriom("Solar Flare", 80, 70, "money", 16, 4, 0.15, True,ui.held_equipment[28], id= 28),
-    WeponsOptriom("Necrotic Touch", 42, 32, "money", 8, 5, 0.10, False,ui.held_equipment[39], id= 29),
-    WeponsOptriom("Eldritch Blast", 55, 45, "money", 7, 1, 0.20, False,ui.held_equipment[30], id= 30),
-    WeponsOptriom("Frost Nova", 45, 38, "money", 13, 6, 0.05, True,ui.held_equipment[31], id= 31),
-    WeponsOptriom("earth magic", 30, 22, "money",12, 1, 0.05, True,ui.held_equipment[32], id= 32),
-    WeponsOptriom("wind magic", 16, 10, "money",6, 1, 0.10, False, ui.held_equipment[33], id= 33),
-    WeponsOptriom("Shadow Bolt", 25, 18, "money",9, 1, 0.10, False,ui.held_equipment[34], id= 34),
-    WeponsOptriom("Zombie Bite", 15, 10, "money",5, 3, 0.05, False, ui.held_equipment[35], id= 35),
-    WeponsOptriom("bare fists", 1, 0, "rings",1, 1, 0.05, False, ui.held_equipment[36],True, id= 36),
-    WeponsOptriom("Broom", 150, 200, "rings",12, 1, 0.05, False, ui.held_equipment[37], id= 37),
-    WeponsOptriom("watermelon", 400, 300, "rings",17, 1, 0.02, True,ui.held_equipment[38], id= 38),
-    WeponsOptriom("blank", 1, 0, "rings", 1, 1, 0.5, False, ui.held_equipment[39], True , id= 39)
+weapons_database = [
+    WeponsOptriom("Bone Spear", 16, 25, "money", 10, 2, 0.15, False, ui.held_equipment[0], True, id=0),
+    WeponsOptriom("bat w nails", 6, 10, "rings", 4, 2, 0.10, False, ui.held_equipment[1], True, id=1),
+    WeponsOptriom("Floor tile", 34, 95, "rings", 18, 1, 0.05, True, ui.held_equipment[2], id=2),
+    WeponsOptriom("Rusty nail", 14, 35, "rings", 9, 5, 0.10, False, ui.held_equipment[3], id=3),
+    WeponsOptriom("fireball", 18, 35, "money", 12, 4, 0.10, True, ui.held_equipment[4], id=4),
+    WeponsOptriom("Scythe Swing", 9, 12, "money", 5, 2, 0.15, True, ui.held_equipment[5], True, id=5),
+    WeponsOptriom("curtainrod", 20, 45, "rings", 11, 1, 0.05, False, ui.held_equipment[6], True, id=6),
+    WeponsOptriom("plunger", 15, 30, "rings", 10, 3, 0.05, False, ui.held_equipment[7], id=7),
+    WeponsOptriom("Katana Strike", 11, 22, "rings", 5, 2, 0.20, False, ui.held_equipment[8], True, id=8),
+    WeponsOptriom("Chain Lightning", 22, 60, "money", 15, 6, 0.15, True, ui.held_equipment[9], id=9),
+    WeponsOptriom("Axe", 24, 55, "rings", 13, 2, 0.15, False, ui.held_equipment[10], True, id=10),
+    WeponsOptriom("Rocket Barrage", 26, 70, "rings", 16, 1, 0.05, True, ui.held_equipment[11], id=11),
+    WeponsOptriom("Kunai Throw", 5, 8, "rings", 2, 1, 0.10, False, ui.held_equipment[12], id=12),
+    WeponsOptriom("towel", 18, 40, "rings", 9, 1, 0.10, False, ui.held_equipment[13], True, id=13),
+    WeponsOptriom("bic lighter", 15, 35, "money", 8, 4, 0.10, False, ui.held_equipment[14], True, id=14),
+    WeponsOptriom("Laser Pistol", 8, 20, "money", 4, 1, 0.15, False, ui.held_equipment[15], id=15),
+    WeponsOptriom("lighting", 24, 65, "money", 16, 6, 0.15, False, ui.held_equipment[16], id=16),
+    WeponsOptriom("tommy gun", 4, 45, "rings", 2, 1, 0.10, True, ui.held_equipment[17], id=17),
+    WeponsOptriom("RPG", 32, 90, "rings", 20, 1, 0.05, True, ui.held_equipment[18], id=18),
+    WeponsOptriom("Plasma Cannon", 26, 75, "money", 15, 4, 0.10, True, ui.held_equipment[19], id=19),
+    WeponsOptriom("Nanite Spike", 6, 12, "rings", 3, 3, 0.25, False, ui.held_equipment[20], True, id=20),
+    WeponsOptriom("Smoke Slash", 14, 30, "rings", 9, 6, 0.15, True, ui.held_equipment[21], True, id=21),
+    WeponsOptriom("Shuriken Storm", 6, 18, "rings", 3, 1, 0.05, True, ui.held_equipment[22], id=22),
+    WeponsOptriom("Arcane Missile", 7, 15, "money", 3, 1, 0.20, False, ui.held_equipment[23], id=23),
+    WeponsOptriom("Venom Cloud", 12, 28, "money", 10, 3, 0.05, True, ui.held_equipment[24], id=24),
+    WeponsOptriom("Meteor Shower", 38, 120, "money", 24, 4, 0.10, True, ui.held_equipment[25], id=25),
+    WeponsOptriom("Blood Siphon", 14, 35, "money", 9, 2, 0.10, False, ui.held_equipment[26], id=26),
+    WeponsOptriom("Water Jet", 8, 15, "money", 4, 1, 0.10, False, ui.held_equipment[27], id=27),
+    WeponsOptriom("Solar Flare", 25, 70, "money", 16, 4, 0.15, True, ui.held_equipment[28], id=28),
+    WeponsOptriom("Necrotic Touch", 15, 38, "money", 9, 5, 0.10, False, ui.held_equipment[29], True, id=29),
+    WeponsOptriom("Eldritch Blast", 16, 40, "money", 8, 1, 0.20, False, ui.held_equipment[30], id=30),
+    WeponsOptriom("Frost Nova", 18, 45, "money", 13, 6, 0.05, True, ui.held_equipment[31], id=31),
+    WeponsOptriom("earth magic", 15, 25, "money", 10, 1, 0.05, True, ui.held_equipment[32], id=32),
+    WeponsOptriom("wind magic", 9, 12, "money", 5, 1, 0.10, False, ui.held_equipment[33], id=33),
+    WeponsOptriom("Shadow Bolt", 13, 20, "money", 8, 1, 0.10, False, ui.held_equipment[34], id=34),
+    WeponsOptriom("Zombie Bite", 10, 14, "money", 6, 3, 0.05, False, ui.held_equipment[35], True, id=35),
+    WeponsOptriom("bare fists", 3, 0, "rings", 2, 1, 0.05, False, ui.held_equipment[36], True, id=36),
+    WeponsOptriom("Broom", 19, 42, "rings", 11, 1, 0.05, False, ui.held_equipment[37], True, id=37),
+    WeponsOptriom("watermelon", 28, 80, "rings", 17, 1, 0.05, True, ui.held_equipment[38], id=38),
+    WeponsOptriom("blank", 1, 0, "rings", 2, 1, 0.05, False, ui.held_equipment[39], True, id=39)
 ]
+
 defence_database = [
     DefenceOption("Trash Can Lid", 4, 15, "rings", 8, 3, 0.05, False, 
                   "Stolen from behind a Denny's. Smells terrible, blocks slightly."),
@@ -508,15 +525,32 @@ class Bullets(pygame.sprite.Sprite):
         self.damage = damage
         self.hit_effect = weapon.hit_effect
         self.aoe = weapon.aoe
+        self.aoe_radius = 80 if self.aoe else 0
         self.is_crit = is_crit
         self.direction = direction
         self.owner = owner
         self.image = pygame.transform.flip(self.weapon.image, True, False) if direction < 0 else self.weapon.image
         if self.weapon.melee:
             offset_x = 35 if direction > 0 else -35
-            spawning_location = (spawning_location[0] + offset_x, spawning_location[1] - 60)
+            offset_y = -20
+            spawning_location = (spawning_location[0] + offset_x, spawning_location[1] + offset_y)
         self.rect = self.image.get_rect(center=spawning_location)
-
+    def trigger_aoe_explosion(self):
+        for target in sprites_list1:
+            if target != self.owner:
+                # Calculate distance between bullet center and target center
+                dist = math.hypot(target.rect.centerx - self.rect.centerx, target.rect.centery - self.rect.centery)
+                if dist <= self.aoe_radius:
+                    target.take_damage(self.damage, is_aoe=True)
+                    if self.hit_effect in effects and self.hit_effect != 1:
+                        target.status_effects.append(effects[self.hit_effect].copy())
+                    
+                    knockback_dir = 1 if target.rect.centerx >= self.rect.centerx else -1
+                    target.apply_knockback(knockback_dir, force_x=12, force_y=-6)
+                    
+                    if target.hearts <= 0:
+                        target.kill()
+        self.kill()
     def update(self, game_map: LevelMap):
         if self.weapon.melee:
             self.rect.move_ip(2 * self.owner.facing, 15)
@@ -543,18 +577,25 @@ def update_bullets():
         hit_players = pygame.sprite.spritecollide(bullet, sprites_list1, False)
         for target in hit_players:
             if target != bullet.owner:
-                target.take_damage(bullet.damage)
-                if bullet.hit_effect in effects and bullet.hit_effect != 1:
-                    target.status_effects.append(effects[bullet.hit_effect].copy())
-                knockback_dir = 1 if bullet.direction > 0 else -1
-                target.apply_knockback(knockback_dir, force_x=12, force_y=-6)
-                bullet.kill()
-                if target.hearts <= 0:
-                    target.kill()
+                if bullet.aoe:
+                    bullet.trigger_aoe_explosion()
+                else:
+                    target.take_damage(bullet.damage, is_aoe=False)
+                    if bullet.hit_effect in effects and bullet.hit_effect != 1:
+                        target.status_effects.append(effects[bullet.hit_effect].copy())
+                    knockback_dir = 1 if bullet.direction > 0 else -1
+                    target.apply_knockback(knockback_dir, force_x=12, force_y=-6)
+                    bullet.kill()
+                    if target.hearts <= 0:
+                        target.kill()
                 break
 
-player1 = player(p1_sheet, "hfud",(100, 100)) #idk whats going on here
-player2 = player(p2_sheet, "wer",  (700, 100))
+if gd.current_match == "1v1":
+    player1 = player(p1_sheet, "hfud",(100, 400))
+    player2 = player(p2_sheet, "wer",  (700, 400))
+else:
+    player1 = player(p1_sheet, "hfud",(100, 100))
+    player2 = player(p2_sheet, "wer",  (700, 100))
 
 sprites_list1 = pygame.sprite.Group(player1,player2)
 sprites_list1.add(player1)
