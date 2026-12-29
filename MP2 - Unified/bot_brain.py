@@ -37,6 +37,10 @@ def trigger_lunge(num):
 	if mov.player2.dash_timer <= 0:
 		mov.player2.lunge(gd.lunge_str * num)
 
+def trigger_defence():
+    if mov.player2.ed and mov.player2.dct <= 0 and not mov.player2.da:
+        mov.player2.active_defence()
+
 def trigger_jump():
 	if mov.player2.on_ground:
 		mov.player2.velocity.y = -15
@@ -57,6 +61,37 @@ def move_left():
 def move_right():
 	mov.player2.moving_right = True
 	mov.player2.moving_left = False
+
+def check_incoming_threats():
+    for bullet in mov.Bullet_list:
+        if bullet.owner != mov.player2:
+            dist = abs(bullet.rect.centerx - mov.player2.rect.centerx)
+            vertical_dist = abs(bullet.rect.centery - mov.player2.rect.centery)
+            heading_toward = (bullet.direction > 0 and bullet.rect.centerx < mov.player2.rect.centerx) or \
+                             (bullet.direction < 0 and bullet.rect.centerx > mov.player2.rect.centerx)
+            if heading_toward and dist < 140 and vertical_dist < 50:
+                trigger_defence()
+                return
+
+    if abs(mov.player1.pos_x - mov.player2.pos_x) < 65 and mov.player2.hp <= 4:
+        trigger_defence()
+
+def pick_best_weapon(dist_x: float):
+    best_slot = mov.player2.active_slot
+    best_score = -1
+    for slot_idx, weapon_id in enumerate(mov.player2.inv):
+        w = mov.weapons_database[weapon_id]
+        if w.name == "blank":
+            continue
+        # Penalize melee weapons if too far away
+        if w.melee and dist_x > 90:
+            score = w.damage * 0.2
+        else:
+            score = w.damage
+        if score > best_score:
+            best_score = score
+            best_slot = slot_idx
+    mov.player2.active_slot = best_slot
 
 def clear_walking_movment():
 	mov.player2.moving_right = False
@@ -227,8 +262,10 @@ def move_bot():
     if player_is_same_level and abs(dx) > 140 and safe_to_dash and mov.player2.on_ground:
         trigger_lunge(1.0)
 
-    # 5. Combat
+    # 5. Combat & Defense
+    check_incoming_threats()
     if gd.bot_tick % 4 == 0 and abs(dy) < 80:
+        pick_best_weapon(abs(dx))
         aim_dir = -1 if dx < 0 else 1
         mov.player2.facing = aim_dir
         fire_bullet()

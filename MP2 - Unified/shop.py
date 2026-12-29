@@ -33,6 +33,49 @@ def LOOOOOOOOOOOAAAAAAAAAAAARRRRRRRRRRR(surface, text, font, colour, rect):
 		line_surf = font.render(line, True, colour)
 		surface.blit(line_surf, (rect.x, y_offset))
 		y_offset += font.get_height() + 4
+def bot_auto_shop():
+    bot_player = mov.player2
+    affordable = [b for b in gd.daShopButton if not b.purchased[2] and b.afford(bot_player)]
+    random.shuffle(affordable)
+
+    for btn in affordable:
+        if not btn.afford(bot_player):
+            continue
+        if btn.is_defence:
+            # Buy if bot has no defense or this one blocks more
+            if bot_player.ed is None or btn.weapon.block_amount > bot_player.ed.block_amount:
+                if btn.weapon.currency_type == "rings":
+                    bot_player.rings -= btn.weapon.cost
+                else:
+                    bot_player.money -= btn.weapon.cost
+                bot_player.ed = btn.weapon
+                bot_player.da = False
+                bot_player.dt = 0
+                bot_player.dct = 0
+                btn.purchased[2] = True
+        else:
+            # Replace "bare fists" (id 36) or "blank" (id 39) first, otherwise weakest weapon
+            if btn.weapon.num_id in bot_player.inv:
+                continue
+            target_slot = None
+            for i, w_id in enumerate(bot_player.inv):
+                if w_id in (36, 39):
+                    target_slot = i
+                    break
+            if target_slot is None:
+                # Find lowest damage slot
+                weakest_slot = min(range(3), key=lambda i: mov.weapons_database[bot_player.inv[i]].damage)
+                if btn.weapon.damage > mov.weapons_database[bot_player.inv[weakest_slot]].damage:
+                    target_slot = weakest_slot
+
+            if target_slot is not None:
+                if btn.weapon.currency_type == "rings":
+                    bot_player.rings -= btn.weapon.cost
+                else:
+                    bot_player.money -= btn.weapon.cost
+                bot_player.inv[target_slot] = btn.weapon.num_id
+                bot_player.active_slot = target_slot
+                btn.purchased[2] = True
 class shop_button:
 	def __init__(self, x: int, y: int, width: int, height: int, item_obj):
 		self.rect = pygame.Rect(x,y,width,height)
@@ -220,7 +263,6 @@ slot_buttons = [
     for i in range(3)
 ]
 switch_player_rect = pygame.Rect(380, 300, 160, 45)
-
 def shop_main(surface: pygame.Surface):
     global active_shopper, player_ready
 
@@ -321,6 +363,7 @@ def shop_main(surface: pygame.Surface):
                         player_ready = {1: False, 2: False}
                         gd.page = "battle" + str(gd.current_match)
                 else:
+                    bot_auto_shop()
                     gd.daShopButton.clear()
                     active_shopper = 1
                     player_ready = {1: False, 2: False}
